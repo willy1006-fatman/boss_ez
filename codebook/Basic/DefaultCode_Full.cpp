@@ -1,32 +1,29 @@
 #include <bits/stdc++.h>
+#define rep(a,b,c) for(ll a=b;a<=c;++a) 
+#define per(a,b,c) for(ll a=b;a>=c;--a) 
+#define ff first 
+#define ss second 
+#define mp make_pair 
+#define ALL(X) begin(X), end(X)
+using i64 = long long;
+using ll = long long;
 using namespace std;
-typedef long long ll;
-typedef pair<int, int> pii;
-#define pb push_back
-#define all(a) a.begin(), a.end()
-#define sz(a) ((int)a.size())
-#ifdef ABS
-template <typename T>
-ostream& operator << (ostream &o, vector <T> vec) {
-    o << "{"; int f = 0;
-    for (T i : vec) o << (f++ ? " " : "") << i;
-    return o << "}"; }
-void bug__(int c, auto ...a) {
-    cerr << "\e[1;" << c << "m";
-    (..., (cerr << a << " "));
-    cerr << "\e[0m" << endl; }
-#define bug_(c, x...) bug__(c, __LINE__, "[" + string(#x) + "]", x)
-#define bug(x...) bug_(32, x)
-#define bugv(x...) bug_(36, vector(x))
-#define safe bug_(33, "safe")
-#else
-#define bug(x...) void(0)
-#define bugv(x...) void(0)
-#define safe void(0)
-#endif
-const int mod = 998244353, N = 100000;
+typedef pair<int,int> pii;
+typedef pair<ll,ll> pll;
 
-int main() {
-    ios::sync_with_stdio(false), cin.tie(0);
-    
+template <class T> using vec = vector<T>;
+template <class T> istream& operator>>(istream&, vec<T>&);
+template <class T, size_t N> istream& operator>>(istream&, array<T, N>&);
+
+template <class T> istream& operator>>(istream& is, vec<T>& X) {
+  for (auto& x : X) is >> x;
+  return is;
 }
+template <class T, size_t N> istream& operator>>(istream& is, array<T, N>& X) {
+  for (auto& x : X) is >> x;
+  return is;
+}
+
+template <class T> constexpr T infty = 0;
+template <> constexpr int infty<int> = 1'000'000'000;
+template <> constexpr i64 infty<i64> = 1'000'000'000'000'000'000;
