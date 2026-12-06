@@ -1,13 +1,15 @@
-struct AC { // remember to build_fail!!!
-  int ch[N][C], to[N][C], fail[N], cnt[N], _id;
+template <int C = 26> struct AC { // build_fail!
+  vec<array<int, C>> ch, to; vec<int> fail, cnt;
   // fail link tree: fail[i] -> i
-  AC () { reset(); }
+  AC() { newnode(); }
   int newnode() {
-    fill_n(ch[_id], C, 0), fill_n(to[_id], C, 0);
-    fail[_id] = cnt[_id] = 0; return _id++; }
-  int insert(string s) {
+    ch.push_back({}), to.push_back({});
+    fail.push_back(0), cnt.push_back(0);
+    return ssize(fail) - 1;
+  }
+  int insert(const auto& s) {
     int now = 0;
-    for (char c : s) {
+    for (auto c : s) {
       if (!ch[now][c - 'a'])
         ch[now][c - 'a'] = newnode();
       now = ch[now][c - 'a'];
@@ -15,12 +17,12 @@ struct AC { // remember to build_fail!!!
     cnt[now]++; return now;
   }
   void build_fail() {
-    queue <int> q;
-    for (int i = 0; i < C; ++i) if (ch[0][i])
+    queue<int> q;
+    for (int i = 0; i < C; i++) if (ch[0][i])
       q.push(ch[0][i]), to[0][i] = ch[0][i];
     while (!q.empty()) {
       int v = q.front(); q.pop();
-      for (int i = 0; i < C; ++i) {
+      for (int i = 0; i < C; i++) {
         if (!ch[v][i]) to[v][i] = to[fail[v]][i];
         else {
           int u = ch[v][i], k = fail[v];
@@ -40,5 +42,4 @@ struct AC { // remember to build_fail!!!
   //   }
   //   return ans;
   // }
-  void reset() { _id = 0, newnode(); }
-} ac;
+};

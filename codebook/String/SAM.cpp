@@ -1,5 +1,6 @@
-struct SAM {
-  int ch[2 * N][C], len[2 * N], link[2 * N], pos[2 * N], cnt[2 * N], _id;
+template <class Ch = array<int, 26>> struct SAM {
+  vec<Ch> ch; // or map<int, int> for big alphabets
+  vec<int> len, link, pos, cnt;
   // node -> strings with the same endpos set
   // length in range [len(link) + 1, len]
   // node's endpos set -> pos in the subtree of node
@@ -7,16 +8,16 @@ struct SAM {
   // len  -> longest suffix
   // pos  -> end position
   // cnt  -> size of endpos set
-  SAM () { reset(); }
+  SAM() { newnode(), link[0] = -1; }
   int newnode() {
-    fill_n(ch[_id], C, 0);
-    len[_id] = link[_id] = pos[_id] = cnt[_id] = 0;
-    return _id++;
+    ch.push_back(Ch{}), len.push_back(0);
+    link.push_back(0), pos.push_back(0);
+    cnt.push_back(0); return ssize(len) - 1;
   }
-  void build(string s) {
+  void build(const auto& s) {
     int lst = 0;
-    for (int i = 0; i < sz(s); ++i) {
-      char c = s[i];
+    for (int i = 0; i < ssize(s); i++) {
+      auto c = s[i];
       int cur = newnode();
       len[cur] = len[lst] + 1, pos[cur] = i + 1;
       int p = lst;
@@ -30,9 +31,7 @@ struct SAM {
         } else {
           int nxt = newnode();
           len[nxt] = len[p] + 1, link[nxt] = link[q];
-          pos[nxt] = 0;
-          for (int j = 0; j < C; ++j)
-            ch[nxt][j] = ch[q][j];
+          pos[nxt] = 0; ch[nxt] = ch[q];
           while (~p && ch[p][c - 'a'] == q)
             ch[p][c - 'a'] = nxt, p = link[p];
           link[q] = link[cur] = nxt;
@@ -42,12 +41,11 @@ struct SAM {
     }
   }
   // void build_count() {
-  //   vector <int> p(_id);
-  //   iota(all(p), 0);
-  //   sort(all(p),
+  //   vec<int> p(ssize(len));
+  //   iota(ALL(p), 0);
+  //   sort(ALL(p),
   //     [&](int i, int j) {return len[i] > len[j];});
-  //   for (int i = 0; i < _id; ++i) if (~link[p[i]])
-  //     cnt[link[p[i]]] += cnt[p[i]];
+  //   for (int i = 0; i < ssize(p); i++)
+  //     if (~link[p[i]]) cnt[link[p[i]]] += cnt[p[i]];
   // }
-  void reset() { _id = 0, newnode(), link[0] = -1; }
-} sam;
+};

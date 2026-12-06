@@ -1,23 +1,27 @@
-struct PAM {
-  int ch[N][C], cnt[N], fail[N], len[N], _id;
+template <class Ch = array<int, 26>> struct PAM {
+  vec<Ch> ch; // or map<int, int> for big alphabets
+  vec<int> cnt, fail, len;
   // 0 -> even root, 1 -> odd root
-  PAM () { reset(); }
+  PAM() {
+    newnode(), newnode(), fail[0] = 1, len[1] = -1; }
   int newnode() {
-    fill_n(ch[_id], C, 0);
-    cnt[_id] = fail[_id] = len[_id] = 0;
-    return _id++;
+    ch.push_back(Ch{}), cnt.push_back(0);
+    fail.push_back(0), len.push_back(0);
+    return ssize(len) - 1;
   }
-  void build(string s) {
+  void build(const auto& s) {
     int lst = 1;
-    for (int i = 0; i < sz(s); ++i) {
-      while (s[i - len[lst] - 1] != s[i])
-        lst = fail[lst];
-      if (!ch[lst][s[i] - 'a'])  {
+    for (int i = 0; i < ssize(s); i++) {
+      auto ok = [&](int x) {
+        int j = i - len[x] - 1;
+        return j >= 0 && s[j] == s[i];
+      };
+      while (!ok(lst)) lst = fail[lst];
+      if (!ch[lst][s[i] - 'a']) {
         int idx = newnode();
         len[idx] = len[lst] + 2;
         int now = fail[lst];
-        while (s[i - len[now] - 1] != s[i])
-          now = fail[now];
+        while (!ok(now)) now = fail[now];
         fail[idx] = ch[now][s[i] - 'a'];
         ch[lst][s[i] - 'a'] = idx;
       }
@@ -25,9 +29,7 @@ struct PAM {
     }
   }
   void build_count() {
-    for (int i = _id - 1; i > 1; --i)
+    for (int i = ssize(fail) - 1; i > 1; i--)
       cnt[fail[i]] += cnt[i];
   }
-  void reset() { _id = 0, newnode(), newnode(), 
-    len[0] = 0, fail[0] = 1, len[1] = -1; }
-} pam;
+};
