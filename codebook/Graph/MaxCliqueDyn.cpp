@@ -1,53 +1,40 @@
 template <int N> struct MaxClique { // n <= N
-  bitset<N> a[N], cs[N];
-  int ans, sol[N], q, cur[N], d[N], n;
-  void init(int n_) { fill_n(a, n = n_, bitset<N>()); }
+  int n, ans; vec<int> cur, sol; // sol: the clique
+  bitset<N> g[N], adj[N];
+  void init(int n_) { fill_n(g, n = n_, bitset<N>()); }
   void add_edge(int u, int v) {
-    a[u][v] = a[v][u] = 1; }
-  void dsort(vec<int> &v) { // by degree, descending
-    sort(ALL(v),
-        [&](int x, int y) { return d[x] > d[y]; }); }
-  void csort(vec<int> &r, vec<int> &c) {
-    int mx = 1, km = max(ans - q + 1, 1), t = 0,
-        m = ssize(r);
-    cs[1].reset(), cs[2].reset();
-    for (int i = 0; i < m; i++) {
-      int p = r[i], k = 1;
-      while ((cs[k] & a[p]).any()) k++;
-      if (k > mx) mx++, cs[mx + 1].reset();
-      cs[k][p] = 1;
-      if (k < km) r[t++] = p;
-    }
-    c.resize(m);
-    if (t) c[t - 1] = 0;
-    for (int k = km; k <= mx; k++)
-      for (int p = cs[k]._Find_first(); p < N;
-          p = cs[k]._Find_next(p))
-        r[t] = p, c[t++] = k;
-  }
-  void dfs(vec<int> &r, vec<int> &c, int l,
-      bitset<N> mask) {
-    while (!r.empty()) {
-      int p = r.back(); r.pop_back(), mask[p] = 0;
-      if (q + c.back() <= ans) return;
-      cur[q++] = p;
-      vec<int> nr, nc; bitset<N> nm = mask & a[p];
-      for (int i : r) if (a[p][i]) nr.push_back(i);
-      if (!nr.empty()) {
-        if (l < 4) {
-          for (int i : nr) d[i] = (a[i] & nm).count();
-          dsort(nr);
-        }
-        csort(nr, nc), dfs(nr, nc, l + 1, nm);
-      } else if (q > ans) ans = q, copy_n(cur, q, sol);
-      c.pop_back(), q--;
+    g[u][v] = g[v][u] = 1; }
+  void dfs(bitset<N> p) {
+    vec<pii> ord; // {v, colour}, by colour
+    int lo = ans - ssize(cur) + 1;
+    bitset<N> u = p;
+    for (int k = 1; u.any(); k++)
+      for (auto q = u; q.any();) {
+        int v = q._Find_first();
+        q &= ~adj[v], q[v] = u[v] = 0;
+        if (k >= lo) ord.emplace_back(v, k);
+      }
+    for (auto [v, k] : ord | views::reverse) {
+      if (ssize(cur) + k <= ans) return;
+      cur.push_back(v);
+      if (auto q = p & adj[v]; q.any()) dfs(q);
+      else if (ssize(cur) > ans)
+        ans = ssize(cur), sol = cur;
+      cur.pop_back(), p[v] = 0;
     }
   }
   int solve(bitset<N> mask = bitset<N>().set()) {
-    vec<int> r, c; ans = q = 0; // sol[0, ans)
-    for (int i = 0; i < n; i++) if (mask[i])
-      r.push_back(i), d[i] = (a[i] & mask).count();
-    dsort(r), csort(r, c), dfs(r, c, 1, mask);
+    vec<int> id(n); iota(ALL(id), 0); // by degree
+    ranges::sort(id, greater{},
+        [&](int v) { return (g[v] & mask).count(); });
+    bitset<N> p;
+    for (int i = 0; i < n; i++) {
+      p[i] = mask[id[i]];
+      for (int j = 0; j < n; j++)
+        adj[i][j] = g[id[i]][id[j]];
+    }
+    ans = 0, cur.clear(), sol.clear(), dfs(p);
+    for (int &v : sol) v = id[v];
     return ans;
   }
 };
