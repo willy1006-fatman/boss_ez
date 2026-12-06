@@ -11,10 +11,8 @@ struct Simplex { // 0-based
   bool ls(T x, T y) {return x < y && !eq(x, y);}
   void init(int _n, int _m) {
     n = _n, m = _m, v = 0;
-    for (int i = 0; i < m; i++)
-      for (int j = 0; j < n; j++) a[i][j] = 0;
-    for (int i = 0; i < m; i++) b[i] = 0;
-    for (int i = 0; i < n; i++) c[i] = sol[i] = 0;
+    fill_n(&a[0][0], m * n, 0), fill_n(b, m, 0);
+    fill_n(c, n, 0), fill_n(sol, n, 0);
   }
   void pivot(int x, int y) {
     swap(Left[x], Down[y]);
@@ -37,8 +35,7 @@ struct Simplex { // 0-based
   }
   // 0 ok, 1 infeasible, 2 unbounded
   int solve() {
-    for (int i = 0; i < n; i++) Down[i] = i;
-    for (int i = 0; i < m; i++) Left[i] = n + i;
+    iota(Down, Down + n, 0), iota(Left, Left + m, n);
     while (true) {
       int x = -1, y = -1;
       for (int i = 0; i < m; i++) if (ls(b[i], 0)

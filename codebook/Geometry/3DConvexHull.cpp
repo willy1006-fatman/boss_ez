@@ -51,7 +51,3 @@ vec<Face> convex_hull_3D(const vec<Pt>& pts) {
 // convexhull of (x, y, x^2 + y^2), use a pseudo-point
 // (0, 0, inf) to avoid degenerate case
 // test @ SPOJ CH3D
-// double area = 0, vol = 0; // surface area / volume
-// for (auto [a, b, c]: faces)
-//   area += abs(ver(p[a], p[b], p[c]))/2.0,
-//   vol += volume(P3(0, 0, 0), p[a], p[b], p[c])/6.0;

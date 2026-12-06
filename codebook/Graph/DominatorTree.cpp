@@ -32,13 +32,11 @@ struct DominatorTree {
       }
       if (i) rt[i] = pa[i];
     }
-    fill(ALL(res), -1);
+    fill(ALL(res), -1), res[s] = s;
     for (int i = 1; i < id; i++) {
       if (dom[i] != sdom[i]) dom[i] = dom[dom[i]];
-    }
-    for (int i = 1; i < id; i++)
       res[rev[i]] = rev[dom[i]];
-    res[s] = s;
+    }
     for (int i = 0; i < n; i++) dom[i] = res[i];
   }
   void add_edge(int u, int v) { g[u].push_back(v); }
