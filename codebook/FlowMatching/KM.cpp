@@ -1,54 +1,37 @@
-template <typename T> // maximum perfect matching
-struct KM { // 0-based, remember to init edge weight
-  int n; vec<vec<T>> w;
-  vec<T> hl, hr, slk;
-  vec<int> fl, fr, vl, vr, pre;
-  queue<int> q;
-  bool check(int x) {
-    if (vl[x] = 1, ~fl[x])
-      return q.push(fl[x]), vr[fl[x]] = 1;
-    while (~x) swap(x, fr[fl[x] = pre[x]]);
-    return 0;
-  }
-  void bfs(int s) {
-    vl.assign(n, 0), vr.assign(n, 0);
-    slk.assign(n, infty<T>), pre.assign(n, 0);
-    while (!q.empty()) q.pop();
-    q.push(s), vr[s] = 1;
-    while (true) {
-      T d;
-      while (!q.empty()) {
-        int y = q.front(); q.pop();
-        for (int x = 0; x < n; x++) {
-          d = hl[x] + hr[y] - w[x][y];
-          if (!vl[x] && slk[x] >= d) {
-            if (pre[x] = y, d) slk[x] = d;
-            else if (!check(x)) return;
-          }
+// max weight matching, rows n <= cols m, T = i64
+// (int overflows); missing edge = -infty<T>
+// solve: {weight, match[row] = col}, {-infty, {}} if
+// some row can't be matched; e-maxx, O(n^2 m)
+template <class T = i64> struct KM {
+  int n, m; vec<vec<T>> w;
+  void init(int n_, int m_) {
+    w.assign(n = n_, vec<T>(m = m_, -infty<T>)); }
+  void add_edge(int u, int v, T c) {
+    w[u][v] = max(w[u][v], c); }
+  pair<T, vec<int>> solve() {
+    vec<T> u(n + 1), v(m + 1);
+    vec<int> p(m + 1), way(m + 1);
+    for (int i = 1; i <= n; i++) {
+      p[0] = i; int j0 = 0, j1; vec<char> used(m + 1);
+      vec<T> mn(m + 1, infty<T>);
+      do {
+        used[j0] = 1; int i0 = p[j0]; j1 = 0;
+        T d = infty<T>;
+        for (int j = 1; j <= m; j++) if (!used[j]) {
+          T cur = -w[i0 - 1][j - 1] - u[i0] - v[j];
+          if (cur < mn[j]) mn[j] = cur, way[j] = j0;
+          if (mn[j] < d) d = mn[j], j1 = j;
         }
-      }
-      d = infty<T>;
-      for (int x = 0; x < n; x++)
-        if (!vl[x] && d > slk[x]) d = slk[x];
-      for (int x = 0; x < n; x++) {
-        if (vl[x]) hl[x] += d;
-        else slk[x] -= d;
-        if (vr[x]) hr[x] -= d;
-      }
-      for (int x = 0; x < n; x++)
-        if (!vl[x] && !slk[x] && !check(x)) return;
+        if (d >= infty<T> / 2) return {-infty<T>, {}};
+        for (int j = 0; j <= m; j++)
+          if (used[j]) u[p[j]] += d, v[j] -= d;
+          else mn[j] -= d;
+      } while (p[j0 = j1]);
+      for (; j0; j0 = j1) p[j0] = p[j1 = way[j0]];
     }
+    vec<int> match(n);
+    for (int j = 1; j <= m; j++)
+      if (p[j]) match[p[j] - 1] = j - 1;
+    return {v[0], match};
   }
-  T solve() {
-    fl.assign(n, -1), fr.assign(n, -1);
-    hl.assign(n, 0), hr.assign(n, 0);
-    for (int i = 0; i < n; i++)
-      hl[i] = *max_element(ALL(w[i]));
-    for (int i = 0; i < n; i++) bfs(i);
-    T res = 0;
-    for (int i = 0; i < n; i++) res += w[i][fl[i]];
-    return res;
-  }
-  void add_edge(int a, int b, T wei) { w[a][b] = wei; }
-  KM(int _n) : n(_n), w(n, vec<T>(n, -infty<T>)) {}
 };

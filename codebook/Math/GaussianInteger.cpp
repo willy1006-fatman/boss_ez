@@ -1,26 +1,25 @@
-// x + yi; T must hold products of norms
+#define OP(o, e) \
+    GI& operator o##=(GI b) { e; return *this; } \
+    friend GI operator o \
+        (GI a, GI b) { return a o##= b; }
+// x + yi, / rounds to nearest; T holds norm products
 template <class T = i128> struct GI {
   T x, y;
   T norm() const { return x * x + y * y; }
   GI conj() const { return {x, -y}; }
   bool operator==(const GI&) const = default;
-  friend GI operator+(GI a, GI b) {
-    return {a.x + b.x, a.y + b.y}; }
-  friend GI operator-(GI a, GI b) {
-    return {a.x - b.x, a.y - b.y}; }
-  friend GI operator*(GI a, GI b) {
-    return {a.x * b.x - a.y * b.y,
-        a.x * b.y + a.y * b.x}; }
-  friend GI operator/(GI a, GI b) { // nearest
-    GI c = a * b.conj(); T n = b.norm();
-    auto f = [&](T v) {
-      return (v < 0 ? v - n / 2 : v + n / 2) / n; };
-    return {f(c.x), f(c.y)}; }
-  friend GI operator%(GI a, GI b) {
-    return a - a / b * b; } // norm <= norm(b) / 2
+  OP(+, x += b.x; y += b.y)
+  OP(-, x -= b.x; y -= b.y)
+  OP(*, T t = x * b.x - y * b.y;
+      y = x * b.y + y * b.x; x = t)
+  OP(/, T n = b.norm(); b = *this * b.conj();
+      auto f = [&](T v) { return (v < 0 ? v - n / 2
+          : v + n / 2) / n; }; x = f(b.x); y = f(b.y))
+  OP(%, *this -= *this / b * b) // norm <= norm(b) / 2
   friend GI gcd(GI a, GI b) {
     return b == GI{} ? a : gcd(b, a % b); }
 };
+#undef OP
 // p = 2 or prime p % 4 = 1: pi with norm(pi) = p
 GI<> split_prime(u64 p) {
   if (p == 2) return {1, 1};
