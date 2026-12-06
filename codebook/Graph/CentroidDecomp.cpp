@@ -7,10 +7,10 @@ struct CD { // 0-based, remember to build
     for (int u : g[v]) if (u != p && !vis[u])
       dfs1(u, v), tsz[v] += tsz[u];
   }
-  int dfs2(int v, int p, int _n) {
+  int dfs2(int v, int p, int tot) {
     for (int u : g[v])
-      if (u != p && !vis[u] && tsz[u] > _n / 2)
-        return dfs2(u, v, _n);
+      if (u != p && !vis[u] && tsz[u] > tot / 2)
+        return dfs2(u, v, tot);
     return v;
   }
   void dfs3(int v, int p, int d) {
@@ -28,7 +28,8 @@ struct CD { // 0-based, remember to build
   void build() { cd(0, -1, 0); }
   void add_edge(int u, int v) {
     g[u].push_back(v), g[v].push_back(u); }
-  CD(int _n) : n(_n), lg(__lg(n) + 1), g(n),
-    dis(n, vec<int>(lg)), pa(n), tsz(n),
-    dep(n), vis(n) {}
+  void init(int n_) {
+    n = n_, lg = __lg(n) + 1, g.assign(n, {});
+    dis.assign(n, vec<int>(lg));
+    pa = tsz = dep = vis = vec<int>(n); }
 };

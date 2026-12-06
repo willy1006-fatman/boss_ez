@@ -1,9 +1,9 @@
 struct SCC {
-  int n, nscc, _id;
+  int n, nscc, tick;
   vec<vec<int>> g;
   vec<int> dep, low, scc_id, stk;
   void dfs(int v) {
-    dep[v] = low[v] = _id++, stk.push_back(v);
+    dep[v] = low[v] = tick++, stk.push_back(v);
     for (int u : g[v]) if (scc_id[u] == -1) {
       if (low[u] == -1) dfs(u);
       low[v] = min(low[v], low[u]);
@@ -20,6 +20,8 @@ struct SCC {
       dfs(i);
   }
   void add_edge(int u, int v) { g[u].push_back(v); }
-  SCC(int _n) : n(_n), nscc(0), _id(0), g(n), dep(n),
-    low(n, -1), scc_id(n, -1), stk() {}
+  void init(int n_) {
+    n = n_, nscc = tick = 0, g.assign(n, {});
+    dep.assign(n, 0), low.assign(n, -1),
+        scc_id.assign(n, -1), stk.clear(); }
 };

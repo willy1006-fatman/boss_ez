@@ -1,5 +1,5 @@
 struct HLD { // 0-based, remember to build
-  int n, _id;
+  int n, tick;
   vec<vec<int>> g;
   vec<int> dep, pa, tsz, ch, hd, id;
   void dfs(int v, int p) {
@@ -13,7 +13,7 @@ struct HLD { // 0-based, remember to build
     }
   }
   void hld(int v, int p, int h) {
-    hd[v] = h, id[v] = _id++;
+    hd[v] = h, id[v] = tick++;
     if (~ch[v]) hld(ch[v], v, h);
     for (int u : g[v]) if (u != p && u != ch[v])
       hld(u, v, u);
@@ -35,6 +35,8 @@ struct HLD { // 0-based, remember to build
   }
   void add_edge(int u, int v) {
     g[u].push_back(v), g[v].push_back(u); }
-  HLD(int _n) : n(_n), _id(0), g(n), dep(n), pa(n),
-    tsz(n), ch(n), hd(n), id(n, -1) {}
+  void init(int n_) {
+    n = n_, tick = 0, g.assign(n, {});
+    pa = tsz = dep = ch = hd = vec<int>(n);
+    id.assign(n, -1); }
 };

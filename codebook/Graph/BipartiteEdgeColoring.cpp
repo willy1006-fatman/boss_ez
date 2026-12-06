@@ -15,7 +15,7 @@ struct BipartiteEdgeColoring { // 1-based
   }
   void solve() {
     for (int i = 1; i <= n + m; i++)
-      for (int j = 1; j <= max(n, m); j++)
+      for (int j = 1; j < ssize(col[i]); j++)
         if (col[i][j])
           G[i][col[i][j]] = G[col[i][j]][i] = j;
   } // u = left index, v = right index
@@ -24,7 +24,8 @@ struct BipartiteEdgeColoring { // 1-based
     dfs(u, c2, c1);
     col[u][c2] = v + n, col[v + n][c2] = u;
   }
-  BipartiteEdgeColoring(int _n, int _m) : n(_n),
-    m(_m), col(n + m + 1, vec<int>(max(n, m) + 1)),
-    G(n + m + 1, vec<int>(n + m + 1)) {}
+  void init(int n_, int m_, int d = 0) { // d: max
+    n = n_, m = m_, d = max({n, m, d}); // deg if multi
+    col.assign(n + m + 1, vec<int>(d + 1, 0));
+    G.assign(n + m + 1, vec<int>(n + m + 1, 0)); }
 };

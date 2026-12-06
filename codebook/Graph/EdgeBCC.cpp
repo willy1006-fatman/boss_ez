@@ -28,6 +28,8 @@ struct EBCC { // 0-based, remember to build
   void add_edge(int u, int v) {
     g[u].emplace_back(v, m), g[v].emplace_back(u, m++);
   }
-  EBCC(int _n) : n(_n), m(0), nbcc(0), g(n), pa(n),
-    low(n, -1), dep(n), bcc_id(n), stk() {}
+  void init(int n_) {
+    n = n_, m = nbcc = 0, g.assign(n, {});
+    pa = dep = bcc_id = vec<int>(n);
+    low.assign(n, -1), stk.clear(); }
 };

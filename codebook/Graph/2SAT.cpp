@@ -16,5 +16,6 @@ struct SAT { // 0-based, need SCC
     }
     return true;
   }
-  SAT(int _n) : n(_n), scc(2 * n), is(n) {}
+  void init(int n_) {
+    n = n_, scc.init(2 * n), is.assign(n, 0); }
 };

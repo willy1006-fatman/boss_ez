@@ -1,6 +1,6 @@
 struct BCC { // 0-based, remember to build
   int n, nbcc; // note for isolated point
-  vec<vec<int>> g, _g; // id >= n: bcc
+  vec<vec<int>> g, tr; // id >= n: bcc
   vec<int> pa, dep, low, stk, pa2, dep2;
   void dfs(int v, int p) {
     dep[v] = low[v] = ~p ? dep[p] + 1 : 0;
@@ -12,22 +12,22 @@ struct BCC { // 0-based, remember to build
           int id = nbcc++, x;
           do {
             x = stk.back(), stk.pop_back();
-            _g[id + n].push_back(x),
-                _g[x].push_back(id + n);
+            tr[id + n].push_back(x),
+                tr[x].push_back(id + n);
           } while (x != u);
-          _g[id + n].push_back(v),
-              _g[v].push_back(id + n);
+          tr[id + n].push_back(v),
+              tr[v].push_back(id + n);
         }
       } else low[v] = min(low[v], dep[u]);
     }
   }
-  bool is_cut(int x) { return size(_g[x]) != 1; }
-  vec<int> bcc(int id) { return _g[id + n]; }
+  bool is_cut(int x) { return size(tr[x]) != 1; }
+  vec<int> bcc(int id) { return tr[id + n]; }
   int bcc_id(int u, int v) {
     return pa2[dep2[u] < dep2[v] ? v : u] - n; }
   void dfs2(int v, int p) {
     dep2[v] = ~p ? dep2[p] + 1 : 0, pa2[v] = p;
-    for (int u : _g[v]) if (u != p) dfs2(u, v);
+    for (int u : tr[v]) if (u != p) dfs2(u, v);
   }
   void build() {
     low.assign(n, -1);
@@ -36,7 +36,9 @@ struct BCC { // 0-based, remember to build
   }
   void add_edge(int u, int v) {
     g[u].push_back(v), g[v].push_back(u); }
-  BCC(int _n) : n(_n), nbcc(0), g(n), _g(2 * n),
-    pa(n), dep(n), low(n), stk(), pa2(n * 2),
-    dep2(n * 2) {}
+  void init(int n_) {
+    n = n_, nbcc = 0, g.assign(n, {}), stk.clear();
+    pa = dep = low = vec<int>(n);
+    pa2 = dep2 = vec<int>(2 * n);
+    tr.assign(2 * n, {}); }
 };
