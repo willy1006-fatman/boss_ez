@@ -1,8 +1,9 @@
-// Input:  f(x) = (a*x+b) mod mod (x >= 0), 0 <= a,b < mod.
-// Output: positions where f strictly updates its prefix minimum.
-//         X.size() = DX.size()+1, and the i-th arithmetic progression is
-//         X[i], X[i]+DX[i], ..., X[i+1] (neighboring progressions share ends).
-pair<vec<i64>, vec<i64>> min_of_linear_segments(i64 a, i64 b, i64 mod) {
+// f(x) = (a*x+b) mod mod, x >= 0, 0 <= a,b < mod.
+// positions where f strictly updates prefix minimum
+// X.size() = DX.size()+1; the i-th progression is
+// X[i], X[i]+DX[i], ..., X[i+1] (neighbors share ends)
+pair<vec<i64>, vec<i64>> min_of_linear_segments(
+    i64 a, i64 b, i64 mod) {
   assert(0 <= a && a < mod && 0 <= b && b < mod);
   vec<i64> X{0}, DX;
   i64 g = gcd(a, mod);

@@ -14,7 +14,7 @@ template <class U> struct NTT : Mont<U> {
     rt[lv] = r;
     while (lv--) rt[lv] = mul(rt[lv + 1], rt[lv + 1]);  // Encoded roots: montmul(z, wR) == zw.
     U z1 = mul(U((mod >> 1) + 1), r2);  // Encoded inverse of 2: montmul(z, z1) halves z exactly.
-    for (int i = 1; i < 33; ++i) zi[i] = mul(zi[i - 1], z1);
+    for (int i = 1; i < 33; i++) zi[i] = mul(zi[i - 1], z1);
   }
   template <bool inv = false> void ntt(vec<U>& a) const {
     int n = int(a.size());

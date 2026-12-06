@@ -1,7 +1,7 @@
 struct fraction {
-  ll n, d;
-  fraction(const ll _n=0, const ll _d=1): n(_n), d(_d) {
-    ll t = gcd(n, d);
+  i64 n, d;
+  fraction(const i64 _n=0, const i64 _d=1): n(_n), d(_d) {
+    i64 t = gcd(n, d);
     n /= t, d /= t;
     if (d < 0) n = -n, d = -d;
   }
