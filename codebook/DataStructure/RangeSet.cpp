@@ -1,5 +1,5 @@
 struct RangeSet { // [l, r)
-  set <pii> S;
+  set<pii> S;
   void cut(int x) {
     auto it = S.lower_bound({x + 1, -1});
     if (it == S.begin()) return;
@@ -9,14 +9,14 @@ struct RangeSet { // [l, r)
     S.insert({l, x});
     S.insert({x, r});
   }
-  vector <pii> split(int l, int r) {
+  vec<pii> split(int l, int r) {
     // remove and return ranges in [l, r)
     cut(l), cut(r);
-    vector <pii> res;
+    vec<pii> res;
     while (true) {
       auto it = S.lower_bound({l, -1});
       if (it == S.end() || r <= it->first) break;
-      res.pb(*it), S.erase(it);
+      res.push_back(*it), S.erase(it);
     }
     return res;
   }

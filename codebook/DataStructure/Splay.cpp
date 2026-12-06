@@ -1,6 +1,6 @@
 struct Splay {
   int pa[N], ch[N][2], sz[N], rt, _id;
-  ll v[N];
+  i64 v[N];
   Splay() {}
   void init() {
     rt = 0, pa[0] = ch[0][0] = ch[0][1] = -1;

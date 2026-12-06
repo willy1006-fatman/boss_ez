@@ -1,11 +1,13 @@
 template <class T, class C = less<T>> struct AMTree {
   int c; vec<int> p, s;
   vec<T> t; C cmp;
-  AMTree(int n, C cmp = {}) : c(n), p(n, -1), s(n, 1), t(n), cmp(cmp) {}
+  AMTree(int n, C cmp_ = {})
+      : c(n), p(n, -1), s(n, 1), t(n), cmp(cmp_) {}
   void promote(int x) {
     int y = p[x]; s[y] -= s[x];
     if (p[y] != -1 && cmp(t[y], t[x])) p[x] = p[y];
-    else s[x] += s[y], swap(t[x], t[y]), p[x] = exchange(p[y], x);
+    else s[x] += s[y], swap(t[x], t[y]),
+        p[x] = exchange(p[y], x);
   }
   void calibrate(int x) {
     while (p[x] != -1)

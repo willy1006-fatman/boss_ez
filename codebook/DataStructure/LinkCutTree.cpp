@@ -1,97 +1,88 @@
-// weighted subtree size, weighted path max
-struct LCT {
-  int ch[N][2], pa[N], v[N], sz[N];
-  int sz2[N], w[N], mx[N], _id;
-  // sz := sum of v in splay, sz2 := sum of v in virtual subtree
-  // mx := max w in splay
-  bool rev[N];
-  LCT() : _id(1) {}
-  int newnode(int _v, int _w) {
-    int x = _id++;
-    ch[x][0] = ch[x][1] = pa[x] = 0;
-    v[x] = sz[x] = _v;
-    sz2[x] = 0;
-    w[x] = mx[x] = _w;
-    rev[x] = false;
-    return x;
+// 0-based, null n; M: value_type unit op(l, r)
+// (l then r) weight(T)->S; S{} + - += abelian, no max
+// c[0] rootward, t[0] rootward->deep, vir virtual
+// fold/sum(r, u): reroot r, need r, u connected
+template <class M> struct LCT {
+  using T = M::value_type;
+  using S = decltype(M::weight(M::unit()));
+  int n; vec<int> p, rev; vec<array<int, 2>> c;
+  vec<T> x; vec<array<T, 2>> t; vec<S> vir, sum;
+  LCT(int n_) : n(n_), p(n + 1, n), rev(n + 1),
+      c(n + 1, {n, n}), x(n + 1, M::unit()),
+      t(n + 1, {x[n], x[n]}), vir(n + 1),
+      sum(n + 1, M::weight(x[n])) { sum[n] = S{}; }
+  int dir(int u) const {
+    return (u == c[p[u]][1]) - (u == c[p[u]][0]); }
+  void pull(int u) {
+    for (int d : {0, 1})
+      t[u][d] = M::op(M::op(t[c[u][d]][d], x[u]),
+          t[c[u][!d]][d]);
+    sum[u] = sum[c[u][0]] + sum[c[u][1]] + vir[u] +
+        M::weight(x[u]);
   }
-  void pull(int i) {
-    sz[i] = v[i] + sz2[i];
-    mx[i] = w[i];
-    if (ch[i][0]) {
-      sz[i] += sz[ch[i][0]];
-      mx[i] = max(mx[i], mx[ch[i][0]]);
-    }
-    if (ch[i][1]) {
-      sz[i] += sz[ch[i][1]];
-      mx[i] = max(mx[i], mx[ch[i][1]]);
-    }
+  void flip(int u) { reverse(ALL(c[u])), rev[u] ^= 1;
+    reverse(ALL(t[u])); } // u = n is harmless
+  void push(int u) { if (exchange(rev[u], 0))
+    for (int v : c[u]) flip(v); }
+  void rot(int u) {
+    int v = p[u], d = dir(u) > 0, e = dir(v);
+    if (p[u] = p[v], e) c[p[u]][e > 0] = u;
+    p[c[v][d] = exchange(c[u][!d], v)] = v, p[v] = u;
+    sum[u] = sum[v]; t[u] = std::move(t[v]); pull(v);
   }
-  void push(int i) {
-    if (rev[i]) reverse(ch[i][0]), reverse(ch[i][1]), rev[i] = false;
-  }
-  void reverse(int i) {
-    if (!i) return;
-    swap(ch[i][0], ch[i][1]);
-    rev[i] ^= true;
-  }
-  bool isrt(int i) {// rt of splay
-    if (!pa[i]) return true;
-    return ch[pa[i]][0] != i && ch[pa[i]][1] != i;
-  }
-  void rotate(int i) {
-    int p = pa[i], x = ch[p][1] == i;
-    int c = ch[i][!x], gp = pa[p];
-    if (ch[gp][0] == p) ch[gp][0] = i;
-    else if (ch[gp][1] == p) ch[gp][1] = i;
-    pa[i] = gp, ch[i][!x] = p, pa[p] = i;
-    ch[p][x] = c, pa[c] = p;
-    pull(p), pull(i);
-  }
-  void splay(int i) {
-    vector<int> anc;
-    anc.pb(i);
-    while (!isrt(anc.back()))
-      anc.pb(pa[anc.back()]);
-    while (!anc.empty())
-      push(anc.back()), anc.pop_back();
-    while (!isrt(i)) {
-      int p = pa[i];
-      if (!isrt(p)) rotate(ch[p][1] == i ^ ch[pa[p]][1] == p ? i : p);
-      rotate(i);
+  void splay(int u) {
+    for (push(u); dir(u); rot(u)) {
+      int v = p[u], e = dir(v);
+      if (e) push(p[v]);
+      push(v); push(u);
+      if (e) rot(dir(u) == e ? v : u);
     }
   }
-  void access(int i) {
-    int last = 0;
-    while (i) {
-      splay(i);
-      if (ch[i][1])
-        sz2[i] += sz[ch[i][1]];
-      sz2[i] -= sz[last];
-      ch[i][1] = last;
-      pull(i), last = i, i = pa[i];
+  int access(int u) {
+    int v = n;
+    for (int y = u; y < n; v = y, y = p[y]) {
+      splay(y), vir[y] += sum[c[y][1]] - sum[v];
+      c[y][1] = v; pull(y);
     }
+    splay(u); return v;
   }
-  void makert(int i) {
-    access(i), splay(i), reverse(i);
+  void make_root(int u) { access(u); flip(u); }
+  void split(int u, int v) { make_root(u); access(v); }
+  bool link(int u, int v) {
+    if (split(u, v), u == v || p[u] < n) return false;
+    p[u] = v; vir[v] += sum[u]; pull(v); return true;
   }
-  void link(int i, int j) {
-    // assert(findrt(i) != findrt(j));
-    makert(i);
-    makert(j);
-    pa[i] = j;
-    sz2[j] += sz[i];
-    pull(j);
+  bool cut(int u, int v) {
+    split(u, v);
+    if (c[v][0] != u || c[u][1] != n) return false;
+    c[v][0] = p[u] = n; pull(v); return true;
   }
-  void cut(int i, int j) {
-    makert(i), access(j), splay(i);
-    // assert(sz[i] == 2 && ch[i][1] == j);
-    ch[i][1] = pa[j] = 0, pull(i);
+  T path_fold(int u, int v) {
+    split(u, v); return t[v][0]; }
+  S subtree_sum(int r, int u) {
+    split(r, u); return M::weight(x[u]) + vir[u]; }
+  void set_vertex(int u, const T& a) {
+    access(u); x[u] = a; pull(u); }
+  // optional below
+  int find_root(int u) {
+    for (access(u); push(u), c[u][0] < n; u = c[u][0]);
+    splay(u); return u;
   }
-  int findrt(int i) {
-    access(i), splay(i);
-    while (ch[i][0]) push(i), i = ch[i][0];
-    splay(i);
-    return i;
+  int lca(int u, int v) {
+    access(u); return access(v); }
+  bool connected(int u, int v) {
+    return find_root(u) == find_root(v); }
+  void build_prod(auto f) {
+    vec<int> deg(n + 1);
+    for (int u = 0; u < n; u++)
+      ++deg[p[u]], vir[u] = {};
+    for (int i = 0; i < n; i++) {
+      x[i] = f(i); // rebuild when all children ready
+      for (int u = i; !deg[u]--; u = p[u]) {
+        push(u); pull(u);
+        if (p[u] == n) break;
+        if (!dir(u)) vir[p[u]] += sum[u];
+      }
+    }
   }
 };

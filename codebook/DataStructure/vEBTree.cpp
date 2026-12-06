@@ -1,72 +1,56 @@
-using u64 = uint64_t;
-constexpr int lsb(u64 x)
-{ return x ? __builtin_ctzll(x) : 1 << 30; }
-constexpr int msb(u64 x)
-{ return x ? 63 - __builtin_clzll(x) : -1; }
-template<int N, class T = void>
-struct veb {
-  static const int M = N >> 1;
-  veb<M> ch[1 << N - M];
-  veb<N - M> aux;
-  int mn, mx;
-  veb() : mn(1 << 30), mx(-1) {}
-  constexpr int mask(int x) { return x & ((1 << M) - 1); }
-  bool empty() { return mx == -1; }
-  int min() { return mn; }
-  int max() { return mx; }
-  bool have(int x)
-  { return x == mn ? true : ch[x >> M].have(mask(x)); }
-  void insert_in(int x) {
-    if (empty()) return mn = mx = x, void();
+// set on [0, 2^N), top N > 6; insert/erase checked;
+// next(x): >= x or 1 << 30; prev(x): < x or -1
+template <int N, class = void> struct veb {
+  static const int M = N >> 1, K = (1 << M) - 1;
+  veb<M> ch[1 << (N - M)]; veb<N - M> aux;
+  int mn = 1 << 30, mx = -1;
+  bool empty() { return mx < 0; }
+  int min() { return mn; } int max() { return mx; }
+  bool have(int x) {
+    return x == mn || ch[x >> M].have(x & K); }
+  void insert_in(int x) { // x absent
+    if (empty()) return void(mn = mx = x);
     if (x < mn) swap(x, mn);
     if (x > mx) mx = x;
     if (ch[x >> M].empty()) aux.insert_in(x >> M);
-    ch[x >> M].insert_in(mask(x));
+    ch[x >> M].insert_in(x & K);
   }
-  void erase_in(int x) {
+  void erase_in(int x) { // x present
     if (mn == mx) return mn = 1 << 30, mx = -1, void();
     if (x == mn)
-      mn = x = (aux.min() << M) ^ ch[aux.min()].min();
-    ch[x >> M].erase_in(mask(x));
+      mn = x = aux.min() << M | ch[aux.min()].min();
+    ch[x >> M].erase_in(x & K);
     if (ch[x >> M].empty()) aux.erase_in(x >> M);
-    if (x == mx) {
-      if (aux.empty()) mx = mn;
-      else mx = (aux.max() << M) ^ ch[aux.max()].max();
-    }
-  } // 06a669
-  void insert(int x) {
-    if (!have(x)) insert_in(x); }
-  void erase(int x) {
-      if (have(x)) erase_in(x); }
-  int next(int x) { // >= x
+    if (x == mx) mx = aux.empty() ? mn
+        : aux.max() << M | ch[aux.max()].max();
+  }
+  void insert(int x) { if (!have(x)) insert_in(x); }
+  void erase(int x) { if (have(x)) erase_in(x); }
+  int next(int x) {
     if (x > mx) return 1 << 30;
     if (x <= mn) return mn;
-    if (mask(x) <= ch[x >> M].max()) return ((x >> M) << M) ^ ch[x >> M].next(mask(x));
-    int y = aux.next((x >> M) + 1);
-    return (y << M) ^ ch[y].min();
+    int i = x >> M, j = x & K;
+    if (j > ch[i].max()) i = aux.next(i + 1), j = 0;
+    return i << M | ch[i].next(j);
   }
-  int prev(int x) { // < x
+  int prev(int x) {
     if (x <= mn) return -1;
     if (x > mx) return mx;
-    if (x <= (aux.min() << M) + ch[aux.min()].min())
-      return mn;
-    if (mask(x) > ch[x >> M].min()) return ((x >> M) << M) ^ ch[x >> M].prev(mask(x));
-    int y = aux.prev(x >> M);
-    return (y << M) ^ ch[y].max();
+    int i = x >> M, j = x & K;
+    if (j > ch[i].min()) return i << M | ch[i].prev(j);
+    i = aux.prev(i);
+    return i < 0 ? mn : i << M | ch[i].max();
   }
 };
-template <int N>
-struct veb <N, typename enable_if<N <= 6>::type> {
-  u64 a;
-  veb() : a(0) {}
-  void insert_in(int x) { a |= 1ull << x; }
-  void insert(int x) { a |= 1ull << x; }
-  void erase_in(int x) { a &= ~(1ull << x); }
-  void erase(int x) { a &= ~(1ull << x); }
+template <int N> struct veb<N, enable_if_t<N <= 6>> {
+  u64 a = 0;
+  bool empty() { return !a; }
+  int min() { return countr_zero(a); }
+  int max() { return bit_width(a) - 1; }
   bool have(int x) { return a >> x & 1; }
-  bool empty() { return a == 0; }
-  int min() { return lsb(a); }
-  int max() { return msb(a); }
-  int next(int x) {return lsb(a & ~((1ull << x) - 1));}
-  int prev(int x) {return msb(a & ((1ull << x) - 1));}
-}; // e36c96
+  void insert_in(int x) { a |= 1ull << x; }
+  void erase_in(int x) { a &= ~(1ull << x); }
+  int next(int x) { return countr_zero(a >> x << x); }
+  int prev(int x) {
+    return bit_width(a & ((1ull << x) - 1)) - 1; }
+};
