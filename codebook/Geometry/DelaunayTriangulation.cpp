@@ -5,18 +5,20 @@ inside circumcircle of any triangle. */
 struct Edge {
   int id; // oidx[id]
   list<Edge>::iterator twin;
-  Edge (int _id = 0) : id(_id) {}
+  Edge(int _id = 0) : id(_id) {}
 };
 struct Delaunay { // 0-base
   int n;
-  vector<int> oidx;
-  vector<list<Edge>> head; // result udir. graph
-  vector<Pt> p;
-  Delaunay (vector<Pt> _p) : n(sz(_p)), oidx(n), head(n), p(_p) {
-    iota(all(oidx), 0);
-    sort(all(oidx), [&](int a, int b) {
-      return make_pair(_p[a].x, _p[a].y) < make_pair(_p[b].x, _p[b].y); });
-    for (int i = 0; i < n; ++i) p[i] = _p[oidx[i]];
+  vec<int> oidx;
+  vec<list<Edge>> head; // result udir. graph
+  vec<Pt> p;
+  Delaunay(vec<Pt> _p)
+      : n(ssize(_p)), oidx(n), head(n), p(_p) {
+    iota(ALL(oidx), 0);
+    sort(ALL(oidx), [&](int a, int b) {
+      return pair{p[a].x, p[a].y}
+        < pair{p[b].x, p[b].y}; });
+    for (int i = 0; i < n; i++) p[i] = _p[oidx[i]];
     divide(0, n - 1);
   }
   void add_edge(int u, int v) {
@@ -34,7 +36,8 @@ struct Delaunay { // 0-base
       Pt pts[2] = {p[nw[0]], p[nw[1]]};
       for (auto it : head[nw[t]]) {
         int v = ori(pts[1], pts[0], p[it.id]);
-        if (v > 0 || (v == 0 && abs2(pts[t ^ 1] - p[it.id]) < abs2(pts[1] - pts[0])))
+        if (v >= 0 && (v || abs2(pts[t ^ 1] -
+            p[it.id]) < abs2(pts[1] - pts[0])))
           return nw[t] = it.id, true;
       }
       return false;
@@ -44,14 +47,18 @@ struct Delaunay { // 0-base
     while (true) {
       Pt pts[2] = {p[nw[0]], p[nw[1]]};
       int ch = -1, sd = 0;
-      for (int t = 0; t < 2; ++t)
+      for (int t = 0; t < 2; t++)
         for (auto it : head[nw[t]])
-          if (ori(pts[0], pts[1], p[it.id]) > 0 && (ch == -1 || point_in_cc({pts[0], pts[1], p[ch]}, p[it.id])))
+          if (ori(pts[0], pts[1], p[it.id]) > 0
+            && (ch < 0 || point_in_cc(
+                {pts[0], pts[1], p[ch]}, p[it.id])))
             ch = it.id, sd = t;
       if (ch == -1) break; // upper common tangent
-      for (auto it = head[nw[sd]].begin(); it != head[nw[sd]].end(); )
-        if (lines_intersect_check({pts[sd], p[it->id]}, 0, {pts[sd ^ 1], p[ch]}, 0, 1))
-          head[it->id].erase(it->twin), head[nw[sd]].erase(it++);
+      auto& h = head[nw[sd]];
+      for (auto it = h.begin(); it != h.end(); )
+        if (lines_intersect_check({pts[sd], p[it->id]},
+            0, {pts[sd ^ 1], p[ch]}, 0, 1))
+          head[it->id].erase(it->twin), h.erase(it++);
         else ++it;
       nw[sd] = ch, add_edge(nw[0], nw[1]);
     }

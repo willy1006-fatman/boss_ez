@@ -6,7 +6,7 @@ bool cmp_line(Pt s, Pt t, Pt a, Pt b) {
   else return sign(s.y - t.y) == sign(v.y);
 } // 3dc688
 // intersect points polar angle sort, deno: positive
-bool cmp_fraction_polar(pair<Pt, ll> o, pair<Pt, ll> s, pair<Pt, ll> t) { // C^3 / C^2
+bool cmp_fraction_polar(auto o, auto s, auto t) {
   Pt u = s.first * o.second - o.first * s.second; //C^5
   Pt v = t.first * o.second - o.first * t.second; //C^5
   // u /= gcd(u.x, u.y) might lower the range to C
@@ -30,12 +30,12 @@ struct Polar_Seg {
   }
 };
 struct Arc { // contain(a, b): circle a in circle b?
-	Cir c; int s; // 0 -> up, 1 -> down
-	bool operator < (const Arc &b) const {
-		if (c.id == b.c.id) return s < b.s;
-		if (contain(c, b.c)) return b.s == 1;
-		else if (contain(b.c, c)) return s == 0;
-		else if (c.o.y == b.c.o.y) return c.id < b.c.id;
-	  else return c.o.y > b.c.o.y;
-	}
+  Cir c; int s; // 0 -> up, 1 -> down
+  bool operator < (const Arc &b) const {
+    if (c.id == b.c.id) return s < b.s;
+    if (contain(c, b.c)) return b.s == 1;
+    else if (contain(b.c, c)) return s == 0;
+    else if (c.o.y == b.c.o.y) return c.id < b.c.id;
+    else return c.o.y > b.c.o.y;
+  }
 };

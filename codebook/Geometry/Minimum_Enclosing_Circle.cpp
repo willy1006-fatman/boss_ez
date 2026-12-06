@@ -1,14 +1,14 @@
-Cir min_enclosing(vector<Pt> p) {
-  random_shuffle(all(p));
+Cir min_enclosing(vec<Pt> p) {
+  random_shuffle(ALL(p));
   double r = 0.0;
   Pt cent = p[0];
-  for (int i = 1; i < sz(p); ++i) {
+  for (int i = 1; i < ssize(p); i++) {
     if (abs2(cent - p[i]) <= r) continue;
     cent = p[i], r = 0.0;
-    for (int j = 0; j < i; ++j) {
+    for (int j = 0; j < i; j++) {
       if (abs2(cent - p[j]) <= r) continue;
       cent = (p[i] + p[j]) / 2, r = abs2(p[j] - cent);
-      for (int k = 0; k < j; ++k) {
+      for (int k = 0; k < j; k++) {
         if (abs2(cent - p[k]) <= r) continue;
         cent = circenter(p[i], p[j], p[k]);
         r = abs2(p[k] - cent);

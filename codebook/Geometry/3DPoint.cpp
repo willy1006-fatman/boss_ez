@@ -1,6 +1,7 @@
 struct Pt {
   double x, y, z;
-  Pt(double _x = 0, double _y = 0, double _z = 0): x(_x), y(_y), z(_z){}
+  Pt(double _x = 0, double _y = 0, double _z = 0)
+      : x(_x), y(_y), z(_z) {}
   Pt operator + (const Pt &o) const
   { return Pt(x + o.x, y + o.y, z + o.z); }
   Pt operator - (const Pt &o) const
@@ -12,7 +13,8 @@ struct Pt {
   double operator * (const Pt &o) const
   { return x * o.x + y * o.y + z * o.z; }
   Pt operator ^ (const Pt &o) const
-  { return {Pt(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x)}; }
+  { return {y * o.z - z * o.y, z * o.x - x * o.z,
+      x * o.y - y * o.x}; }
 };
 double abs2(Pt o) { return o * o; }
 double abs(Pt o) { return sqrt(abs2(o)); }

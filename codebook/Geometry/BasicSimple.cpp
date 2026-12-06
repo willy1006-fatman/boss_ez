@@ -1,19 +1,19 @@
 template <typename T> struct P {};
-using Pt = P<ll>;
+using Pt = P<i64>;
 struct Line { Pt a, b; };
 struct Cir { Pt o; double r; };
-ll abs2(Pt a) { return a * a; }
+i64 abs2(Pt a) { return a * a; }
 double abs(Pt a) { return sqrt(abs2(a)); }
 int ori(Pt o, Pt a, Pt b)
 { return sign((o - a) ^ (o - b)); }
 bool btw(Pt a, Pt b, Pt c) // c on segment ab?
 { return ori(a, b, c) == 0 &&
-         sign((c - a) * (c - b)) <= 0; }
+      sign((c - a) * (c - b)) <= 0; }
 int pos(Pt a)
 { return sign(a.y) == 0 ? sign(a.x) < 0 : a.y < 0; }
 bool cmp(Pt a, Pt b)
 { return pos(a) == pos(b) ? sign(a ^ b) > 0 :
-         pos(a) < pos(b); }
+      pos(a) < pos(b); }
 bool same_vec(Pt a, Pt b, int d) // d = 1: check dir
 { return sign(a ^ b) == 0 && sign(a * b) > d * 2 - 2; }
 bool same_vec(Line a, Line b, int d)
