@@ -1,13 +1,13 @@
-struct MinCostCirculation { // 0-base
+struct MinCostCirculation { // 0-base, O(VE * ElogC)
   struct Edge {
-    ll from, to, cap, fcap, flow, cost, rev; 
-  } *past[N];
-  vector<Edge> G[N];
-  ll dis[N], inq[N], n;
-  void BellmanFord(int s) {
-    fill_n(dis, n, INF), fill_n(inq, n, 0);
+    i64 from, to, cap, fcap, flow, cost, rev;
+  };
+  vec<Edge*> past; vec<vec<Edge>> G;
+  vec<i64> dis, inq; int n;
+  void bellman_ford(int s) {
+    dis.assign(n, infty<i64>), inq.assign(n, 0);
     queue<int> q;
-    auto relax = [&](int u, ll d, Edge *e) {
+    auto relax = [&](int u, i64 d, Edge *e) {
       if (dis[u] > d) {
         dis[u] = d, past[u] = e;
         if (!inq[u]) inq[u] = 1, q.push(u);
@@ -24,32 +24,34 @@ struct MinCostCirculation { // 0-base
   }
   void try_edge(Edge &cur) {
     if (cur.cap > cur.flow) return cur.cap++, void();
-    BellmanFord(cur.to);
+    bellman_ford(cur.to);
     if (dis[cur.from] + cur.cost < 0) {
       cur.flow++, G[cur.to][cur.rev].flow--;
-      for (int i = cur.from; past[i]; i = past[i]->from) {
-        auto &e = *past[i];
+      for (auto p = past[cur.from]; p;
+          p = past[p->from]) {
+        auto &e = *p;
         e.flow++, G[e.to][e.rev].flow--;
       }
     }
     cur.cap++;
   }
   void solve(int mxlg) {
-    for (int b = mxlg; b >= 0; --b) {
-      for (int i = 0; i < n; ++i)
+    for (int b = mxlg; b >= 0; b--) {
+      for (int i = 0; i < n; i++)
         for (auto &e : G[i])
           e.cap *= 2, e.flow *= 2;
-      for (int i = 0; i < n; ++i)
+      for (int i = 0; i < n; i++)
         for (auto &e : G[i])
           if (e.fcap >> b & 1)
             try_edge(e);
     }
   }
-  void init(int _n) { n = _n;
-    for (int i = 0; i < n; ++i) G[i].clear();
+  void init(int n_) {
+    n = n_, G.assign(n, {}), past.assign(n, {}); }
+  void add_edge(i64 a, i64 b, i64 cap, i64 cost) {
+    G[a].push_back(Edge{a, b, 0, cap, 0, cost,
+        ssize(G[b]) + (a == b)});
+    G[b].push_back(Edge{b, a, 0, 0, 0, -cost,
+        ssize(G[a]) - 1});
   }
-  void add_edge(ll a, ll b, ll cap, ll cost) {
-    G[a].pb(Edge{a, b, 0, cap, 0, cost, sz(G[b]) + (a == b)});
-    G[b].pb(Edge{b, a, 0, 0, 0, -cost, sz(G[a]) - 1});
-  }
-} mcmf; // O(VE * ElogC)
+};

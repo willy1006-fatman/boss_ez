@@ -1,8 +1,8 @@
 struct Matching { // 0-based
   int n, tk;
-  vector <vector <int>> g;
-  vector <int> fa, pre, match, s, t;
-  queue <int> q;
+  vec<vec<int>> g;
+  vec<int> fa, pre, match, s, t;
+  queue<int> q;
   int Find(int u) {
     return u == fa[u] ? u : fa[u] = Find(fa[u]); }
   int lca(int x, int y) {
@@ -21,7 +21,7 @@ struct Matching { // 0-based
     }
   }
   bool bfs(int r) {
-    iota(all(fa), 0), fill(all(s), -1);
+    iota(ALL(fa), 0), fill(ALL(s), -1);
     while (!q.empty()) q.pop();
     q.push(r), s[r] = 0;
     while (!q.empty()) {
@@ -30,8 +30,9 @@ struct Matching { // 0-based
         if (s[u] == -1) {
           pre[u] = x, s[u] = 1;
           if (match[u] == n) {
-            for (int a = u, b = x, last; b != n; a = last, b = pre[a])
-              last = match[b], match[b] = a, match[a] = b;
+            for (int a = u, b = x, z; b != n;
+                a = z, b = pre[a])
+              z = match[b], match[b] = a, match[a] = b;
             return true;
           }
           q.push(match[u]);
@@ -46,12 +47,12 @@ struct Matching { // 0-based
   }
   int solve() {
     int res = 0;
-    for (int x = 0; x < n; ++x) if (match[x] == n)
+    for (int x = 0; x < n; x++) if (match[x] == n)
       res += bfs(x);
     return res;
   }
   void add_edge(int u, int v) {
-    g[u].pb(v), g[v].pb(u); }
-  Matching (int _n) : n(_n), tk(0), g(n), fa(n + 1),
+    g[u].push_back(v), g[v].push_back(u); }
+  Matching(int _n) : n(_n), tk(0), g(n), fa(n + 1),
     pre(n + 1, n), match(n + 1, n), s(n + 1), t(n) {}
 };

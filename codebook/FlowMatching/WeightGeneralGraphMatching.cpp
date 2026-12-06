@@ -1,14 +1,13 @@
-#define REP(i, l, r) for (int i=(l); i<=(r); ++i)
+#define REP(i, l, r) for (int i=(l); i<=(r); i++)
 template <typename T>// maximum weight perfect matching
 struct WeightGraph { // 1-based, all edge weight >= 0
-  static const T INF = numeric_limits<T>::max() / 2;
   struct edge { int u, v; T w; }; int n, nx;
-  vector<T> lab; vector<vector<edge>> g;
-  vector<int> slack, match, st, pa, S, vis;
-  vector<vector<int>> flo, flo_from; queue<int> q;
+  vec<T> lab; vec<vec<edge>> g;
+  vec<int> slack, match, st, pa, S, vis;
+  vec<vec<int>> flo, flo_from; queue<int> q;
   WeightGraph(int n_) : n(n_), nx(n * 2), lab(nx + 1),
-    g(nx + 1, vector<edge>(nx + 1)), slack(nx + 1),
-    flo(nx + 1), flo_from(nx + 1, vector(n + 1, 0)) {
+    g(nx + 1, vec<edge>(nx + 1)), slack(nx + 1),
+    flo(nx + 1), flo_from(nx + 1, vec(n + 1, 0)) {
     match = st = pa = S = vis = slack;
     REP(u, 1, n) REP(v, 1, n) g[u][v] = {u, v, 0};
   }
@@ -30,11 +29,11 @@ struct WeightGraph { // 1-based, all edge weight >= 0
     st[x] = b;
     if (x > n) for (int y : flo[x]) set_st(y, b);
   } // 9907a2
-  vector<int> split_flo(auto &f, int xr) {
-    auto it = find(all(f), xr);
+  vec<int> split_flo(auto &f, int xr) {
+    auto it = find(ALL(f), xr);
     if (auto pr = it - f.begin(); pr % 2 == 1)
-      reverse(1 + all(f)), it = f.end() - pr;
-    auto res = vector(f.begin(), it);
+      reverse(1 + ALL(f)), it = f.end() - pr;
+    vec<int> res(f.begin(), it);
     return f.erase(f.begin(), it), res;
   }
   void set_match(int u, int v) {
@@ -42,8 +41,8 @@ struct WeightGraph { // 1-based, all edge weight >= 0
     if (u <= n) return;
     int xr = flo_from[u][g[u][v].u];
     auto &f = flo[u], z = split_flo(f, xr);
-    REP(i, 0, int(z.size())-1) set_match(z[i], z[i ^ 1]);
-    set_match(xr, v); f.insert(f.end(), all(z));
+    REP(i, 0, ssize(z) - 1) set_match(z[i], z[i ^ 1]);
+    set_match(xr, v); f.insert(f.end(), ALL(z));
   }
   void augment(int u, int v) {
     for (;;) {
@@ -62,20 +61,21 @@ struct WeightGraph { // 1-based, all edge weight >= 0
     return 0;
   } // 0569c4
   void add_blossom(int u, int o, int v) {
-    int b = int(find(n + 1 + all(st), 0) - begin(st));
+    int b = int(find(n + 1 + ALL(st), 0) - begin(st));
     lab[b] = 0, S[b] = 0; match[b] = match[o];
-    vector<int> f = {o};
+    vec<int> f = {o};
     for (int x : {u, v}) {
       for (int y; x != o; x = st[pa[y]])
-        f.pb(x), f.pb(y = st[match[x]]), q_push(y);
-      reverse(1 + all(f));
+        f.push_back(x), f.push_back(y = st[match[x]]),
+            q_push(y);
+      reverse(1 + ALL(f));
     }
     flo[b] = f; set_st(b, b);
     REP(x, 1, nx) g[b][x].w = g[x][b].w = 0;
     REP(x, 1, n) flo_from[b][x] = 0;
     for (int xs : flo[b]) {
       REP(x, 1, nx)
-        if (g[b][x].w == 0 || ED(g[xs][x]) < ED(g[b][x]))
+        if (!g[b][x].w || ED(g[xs][x]) < ED(g[b][x]))
           g[b][x] = g[xs][x], g[x][b] = g[x][xs];
       REP(x, 1, n)
         if (flo_from[xs][x]) flo_from[b][x] = xs;
@@ -106,7 +106,7 @@ struct WeightGraph { // 1-based, all edge weight >= 0
     return false;
   } // 61368c
   bool matching() {
-    fill(all(S), -1), fill(all(slack), 0);
+    fill(ALL(S), -1), fill(ALL(slack), 0);
     q = queue<int>();
     REP(x, 1, nx) if (st[x] == x && !match[x])
       pa[x] = 0, S[x] = 0, q_push(x);
@@ -119,14 +119,15 @@ struct WeightGraph { // 1-based, all edge weight >= 0
           if (g[u][v].w > 0 && st[u] != st[v]) {
             if (ED(g[u][v]) != 0)
               update_slack(u, st[v], slack[st[v]]);
-            else if (on_found_edge(g[u][v])) return true;
+            else if (on_found_edge(g[u][v])) return 1;
           }
       }
-      T d = INF;
+      T d = infty<T>;
       REP(b, n + 1, nx) if (st[b] == b && S[b] == 1)
         d = min(d, lab[b] / 2);
       REP(x, 1, nx)
-        if (int s = slack[x]; st[x] == x && s && S[x] <= 0)
+        if (int s = slack[x]; st[x] == x && s
+          && S[x] <= 0)
           d = min(d, ED(g[s][x]) / (S[x] + 2));
       REP(u, 1, n)
         if (S[st[u]] == 1) lab[u] += d;
@@ -147,7 +148,7 @@ struct WeightGraph { // 1-based, all edge weight >= 0
     return false;
   } // 626caa
   pair<T, int> solve() {
-    fill(all(match), 0);
+    fill(ALL(match), 0);
     REP(u, 0, n) st[u] = u, flo[u].clear();
     T w_max = 0;
     REP(u, 1, n) REP(v, 1, n) {

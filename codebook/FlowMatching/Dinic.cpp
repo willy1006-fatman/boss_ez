@@ -8,7 +8,7 @@ template <signed_integral Cap = i64> struct Dinic {
     queue<int> q; lv[q.emplace(st)] = 1;
     while (!empty(q) && !lv[ed]) {
       int u = q.front(); q.pop();
-      for (auto&& e : g[u]) if (e.flow < e.cap && !lv[e.to])
+      for (E&e : g[u]) if (e.cap - e.flow && !lv[e.to])
         lv[q.emplace(e.to)] = lv[u] + 1;
     }
     return lv[ed];
