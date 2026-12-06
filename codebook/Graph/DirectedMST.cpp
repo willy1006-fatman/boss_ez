@@ -1,9 +1,10 @@
 using D = int;
 struct edge { int u, v; D w; };
 // 0-based, return index of edges
-vector<int> dmst(vector<edge> &e, int n, int root) {
-  using T = pair <D, int>;
-  using PQ = pair <priority_queue <T, vector <T>, greater <T>>, D>;
+vec<int> dmst(vec<edge> &e, int n, int root) {
+  using T = pair<D, int>;
+  using PQ = pair<priority_queue<T, vec<T>,
+      greater<>>, D>;
   auto push = [](PQ &pq, T v) {
     pq.first.emplace(v.first - pq.second, v.second);
   };
@@ -12,15 +13,15 @@ vector<int> dmst(vector<edge> &e, int n, int root) {
     return {r.first + pq.second, r.second};
   };
   auto join = [&push, &top](PQ &a, PQ &b) {
-    if (sz(a.first) < sz(b.first)) swap(a, b);
+    if (ssize(a.first) < ssize(b.first)) swap(a, b);
     while (!b.first.empty())
       push(a, top(b)), b.first.pop();
   };
-  vector<PQ> h(n * 2);
-  for (int i = 0; i < sz(e); ++i)
+  vec<PQ> h(n * 2);
+  for (int i = 0; i < ssize(e); i++)
     push(h[e[i].v], {e[i].w, i});
-  vector<int> a(n * 2), v(n * 2, -1), pa(n * 2, -1), r(n * 2);
-  iota(all(a), 0);
+  vec<int> a(n * 2), v(n * 2, -1), pa(v), r(n * 2);
+  iota(ALL(a), 0);
   auto o = [&](int x) { int y;
     for (y = x; a[y] != y; y = a[y]);
     for (int ox = x; x != y; ox = x)
@@ -29,8 +30,9 @@ vector<int> dmst(vector<edge> &e, int n, int root) {
   };
   v[root] = n + 1;
   int pc = n;
-  for (int i = 0; i < n; ++i) if (v[i] == -1) {
-    for (int p = i; v[p] == -1 || v[p] == i; p = o(e[r[p]].u)) {
+  for (int i = 0; i < n; i++) if (v[i] == -1) {
+    for (int p = i; v[p] < 0 || v[p] == i;
+        p = o(e[r[p]].u)) {
       if (v[p] == i) {
         int q = p; p = pc++;
         do {
@@ -39,16 +41,18 @@ vector<int> dmst(vector<edge> &e, int n, int root) {
         } while ((q = o(e[r[q]].u)) != p);
       }
       v[p] = i;
-      while (!h[p].first.empty() && o(e[top(h[p]).second].u) == p)
+      while (h[p].first.size() &&
+          o(e[top(h[p]).second].u) == p)
         h[p].first.pop();
       r[p] = top(h[p]).second;
     }
   }
-  vector<int> ans;
+  vec<int> ans;
   for (int i = pc - 1; i >= 0; i--)
     if (i != root && v[i] != n) {
-      for (int f = e[r[i]].v; f != -1 && v[f] != n; f = pa[f]) v[f] = n;
-      ans.pb(r[i]);
+      for (int f = e[r[i]].v; f != -1 && v[f] != n;
+          f = pa[f]) v[f] = n;
+      ans.push_back(r[i]);
     }
   return ans;
 }

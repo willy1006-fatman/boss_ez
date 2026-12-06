@@ -1,7 +1,7 @@
 struct CD { // 0-based, remember to build
   int n, lg; // pa, dep are centroid tree attributes
-  vector <vector <int>> g, dis;
-  vector <int> pa, tsz, dep, vis;
+  vec<vec<int>> g, dis;
+  vec<int> pa, tsz, dep, vis;
   void dfs1(int v, int p) {
     tsz[v] = 1;
     for (int u : g[v]) if (u != p && !vis[u])
@@ -27,8 +27,8 @@ struct CD { // 0-based, remember to build
   }
   void build() { cd(0, -1, 0); }
   void add_edge(int u, int v) {
-    g[u].pb(v), g[v].pb(u); }
-  CD (int _n) : n(_n), lg(__lg(n) + 1), g(n),
-    dis(n, vector <int>(lg)), pa(n), tsz(n),
+    g[u].push_back(v), g[v].push_back(u); }
+  CD(int _n) : n(_n), lg(__lg(n) + 1), g(n),
+    dis(n, vec<int>(lg)), pa(n), tsz(n),
     dep(n), vis(n) {}
 };
