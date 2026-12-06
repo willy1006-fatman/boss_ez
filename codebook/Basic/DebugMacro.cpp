@@ -1,8 +1,8 @@
 #ifdef ABS
 template <typename T>
-ostream& operator << (ostream &o, vector <T> vec) {
+ostream& operator << (ostream &o, vec<T> v) {
     o << "{"; int f = 0;
-    for (T i : vec) o << (f++ ? " " : "") << i;
+    for (T i : v) o << (f++ ? " " : "") << i;
     return o << "}"; }
 void bug__(int c, auto ...a) {
     cerr << "\e[1;" << c << "m";
