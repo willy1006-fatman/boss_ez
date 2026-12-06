@@ -1,6 +1,7 @@
 from [decimal, fractions, math, random] import *
 arr = list(map(int, input().split())) # input
-setcontext(Context(prec=10, Emax=MAX_EMAX, rounding=ROUND_FLOOR))
+setcontext(Context(prec=10, Emax=MAX_EMAX,
+  rounding=ROUND_FLOOR))
 Decimal('1.1') / Decimal('0.2')
 Fraction(3, 7)
 Fraction(Decimal('1.14'))

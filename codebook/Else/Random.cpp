@@ -10,5 +10,5 @@ struct custom_hash {
     return splitmix64(i + FIXED_RANDOM);
   }
 };
-unordered_map <int, int, custom_hash> m1;
+unordered_map<int, int, custom_hash> m1;
 random_device rd; mt19937 rng(rd());
