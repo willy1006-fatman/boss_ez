@@ -23,11 +23,11 @@ Pt ref(Pt a) {return pos(a) == 1 ? Pt(-a.x, -a.y) : a;}
 // double part
 double theta(Pt a)
 { return normalize(atan2(a.y, a.x)); }
-Pt unit(Pt o) { return o / abs(o); }
+Pt unit(Pt o) { return o / abs(o); } // o != 0
 Pt rot(Pt a, double o) // CCW
 { double c = cos(o), s = sin(o);
   return Pt(c * a.x - s * a.y, s * a.x + c * a.y); }
-Pt proj_vec(Pt a, Pt b, Pt c) // vector ac proj to ab
+Pt proj_vec(Pt a, Pt b, Pt c) // ac onto ab, a != b
 {return (b - a) * ((c - a) * (b - a)) / (abs2(b - a));}
 Pt proj_pt(Pt a, Pt b, Pt c) // point c proj to ab
 { return proj_vec(a, b, c) + a; }

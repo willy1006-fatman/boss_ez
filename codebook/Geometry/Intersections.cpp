@@ -34,6 +34,7 @@ auto lines_intersect(Line a, Line b) {
 // res[0] -> res[1] and l.a -> l.b: same direction
 vec<Pt> circle_line_intersect(Cir c, Line l) {
   Pt v = l.b - l.a;
+  if (sign(abs2(v)) == 0) return {};
   Pt p = l.a + v * ((c.o - l.a) * v) / abs2(v);
   double s = v ^ (c.o - l.a),
       h2 = c.r * c.r - s * s / abs2(v);
@@ -45,12 +46,13 @@ vec<Pt> circle_line_intersect(Cir c, Line l) {
 // covered area of c1: arc from res[0] to res[1], CCW 
 vec<Pt> circles_intersect(Cir c1, Cir c2) {
   double d2 = abs2(c1.o - c2.o), d = sqrt(d2);
-  if (d < abs(c1.r - c2.r) ||
+  if (sign(d2) == 0 || d < abs(c1.r - c2.r) ||
       d > c1.r + c2.r) return {};
   Pt u = (c1.o + c2.o) / 2 + (c1.o - c2.o)
       * ((c2.r * c2.r - c1.r * c1.r) / (2 * d2));
-  double A = sqrt((c1.r + c2.r + d) * (c1.r - c2.r + d)
-      * (c1.r + c2.r - d) * (-c1.r + c2.r + d));
+  double A = sqrt(max(0.0, (c1.r + c2.r + d)
+      * (c1.r - c2.r + d) * (c1.r + c2.r - d)
+      * (-c1.r + c2.r + d)));
   Pt v = perp(c2.o - c1.o) * A / (2 * d2);
   if (sign(v.x) == 0 && sign(v.y) == 0) return {u};
   return {u - v, u + v};
