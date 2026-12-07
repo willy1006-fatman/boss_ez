@@ -3,60 +3,41 @@ template <class T>
 vec<int> dmst(const vec<tuple<int, int, T>> &e,
     int n, int root) {
   auto U = [&](int i) { return get<0>(e[i]); };
-  auto V = [&](int i) { return get<1>(e[i]); };
-  auto W = [&](int i) { return get<2>(e[i]); };
-  using P = pair<T, int>;
-  using PQ = pair<priority_queue<P, vec<P>,
-      greater<>>, T>;
-  auto push = [](PQ &pq, P v) {
-    pq.first.emplace(v.first - pq.second, v.second);
+  vec<vec<pair<T, int>>> hp(n * 2); vec<T> off(n * 2);
+  auto join = [&](int x, int y) {
+    if (size(hp[x]) < size(hp[y]))
+      swap(hp[x], hp[y]), swap(off[x], off[y]);
+    for (auto [w, i] : hp[y])
+      hp[x].emplace_back(w + off[y] - off[x], i),
+      push_heap(ALL(hp[x]));
   };
-  auto top = [](const PQ &pq) -> P {
-    auto r = pq.first.top();
-    return {r.first + pq.second, r.second};
+  for (int i{}; auto [u, v, w] : e)
+    hp[v].emplace_back(-w, i++); // max-heap of -w
+  for (auto &h : hp) make_heap(ALL(h));
+  vec<int> vis(n * 2, -1), in(vis), dsu(vis);
+  vec<int> up(n * 2, root);
+  iota(ALL(dsu), 0);
+  auto find = [&](int x) {
+    while (dsu[x] != x) x = dsu[x] = dsu[dsu[x]];
+    return x;
   };
-  auto join = [&push, &top](PQ &a, PQ &b) {
-    if (ssize(a.first) < ssize(b.first)) swap(a, b);
-    while (!b.first.empty())
-      push(a, top(b)), b.first.pop();
-  };
-  vec<PQ> h(n * 2);
-  for (int i = 0; i < ssize(e); i++)
-    push(h[V(i)], {W(i), i});
-  vec<int> a(n * 2), v(n * 2, -1), pa(v), r(n * 2);
-  iota(ALL(a), 0);
-  auto o = [&](int x) { int y;
-    for (y = x; a[y] != y; y = a[y]);
-    for (int ox = x; x != y; ox = x)
-      x = a[x], a[ox] = y;
-    return y;
-  };
-  v[root] = n + 1;
-  int pc = n;
-  for (int i = 0; i < n; i++) if (v[i] == -1) {
-    for (int p = i; v[p] < 0 || v[p] == i;
-        p = o(U(r[p]))) {
-      if (v[p] == i) {
-        int q = p; p = pc++;
-        do {
-          h[q].second = -h[q].first.top().first;
-          join(h[pa[q] = a[q] = p], h[q]);
-        } while ((q = o(U(r[q]))) != p);
-      }
-      v[p] = i;
-      while (h[p].first.size() &&
-          o(U(top(h[p]).second)) == p)
-        h[p].first.pop();
-      if (h[p].first.empty()) return {};
-      r[p] = top(h[p]).second;
+  int tot = vis[root] = n;
+  for (int i = 0; i < n; i++)
+    for (int x = i; vis[x] < 0 || vis[x] == i;
+        x = find(U(in[x] = hp[x][0].second))) {
+      if (vis[x] == i)
+        for (int y = exchange(x, tot++); y != x;
+            y = find(U(in[y])))
+          off[y] = -hp[y][0].first,
+          join(up[y] = dsu[y] = x, y);
+      auto &d = (vis[x] = i, hp[x]);
+      while (size(d) && find(U(d[0].second)) == x)
+        pop_heap(ALL(d)), d.pop_back();
+      if (d.empty()) return {};
     }
-  }
   vec<int> ans;
-  for (int i = pc - 1; i >= 0; i--)
-    if (i != root && v[i] != n) {
-      for (int f = V(r[i]); f != -1 && v[f] != n;
-          f = pa[f]) v[f] = n;
-      ans.push_back(r[i]);
-    }
+  for (int i = tot, t; i--;) if (vis[i] < n)
+    for (ans.push_back(in[i]), t = get<1>(e[in[i]]);
+        exchange(vis[t], n) < n; t = up[t]);
   return ans;
 }
