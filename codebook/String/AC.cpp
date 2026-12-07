@@ -1,11 +1,11 @@
 template <int C = 26> struct AC { // build_fail!
-  vec<array<int, C>> ch, to; vec<int> fail, cnt;
+  vec<array<int, C>> ch; vec<int> fail, cnt;
   // fail link tree: fail[i] -> i
+  // after build_fail, ch[v][c] is the goto edge
   AC() { newnode(); }
   int newnode() {
-    ch.push_back({}), to.push_back({});
-    fail.push_back(0), cnt.push_back(0);
-    return ssize(fail) - 1;
+    ch.push_back({}), fail.push_back(0);
+    cnt.push_back(0); return ssize(cnt) - 1;
   }
   int insert(const auto& s) {
     int now = 0;
@@ -18,26 +18,21 @@ template <int C = 26> struct AC { // build_fail!
   }
   void build_fail() {
     queue<int> q;
-    for (int i = 0; i < C; i++) if (ch[0][i])
-      q.push(ch[0][i]), to[0][i] = ch[0][i];
+    for (int i = 0; i < C; i++)
+      if (ch[0][i]) q.push(ch[0][i]);
     while (!q.empty()) {
       int v = q.front(); q.pop();
       for (int i = 0; i < C; i++) {
-        if (!ch[v][i]) to[v][i] = to[fail[v]][i];
-        else {
-          int u = ch[v][i], k = fail[v];
-          while (k && !ch[k][i]) k = fail[k];
-          if (ch[k][i]) k = ch[k][i];
-          fail[u] = k, cnt[u] += cnt[k], to[v][i] = u;
-          q.push(u);
-        }
+        int &u = ch[v][i], f = ch[fail[v]][i];
+        if (!u) u = f;
+        else fail[u] = f, cnt[u] += cnt[f], q.push(u);
       }
     }
   }
   // int match(string &s) {
   //   int now = 0, ans = 0;
   //   for (char c : s) {
-  //     now = to[now][c - 'a'];
+  //     now = ch[now][c - 'a'];
   //     ans += cnt[now];
   //   }
   //   return ans;
