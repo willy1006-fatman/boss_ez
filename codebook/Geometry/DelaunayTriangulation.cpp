@@ -1,66 +1,73 @@
-/* Delaunay Triangulation:
-Given a sets of points on 2D plane, find a
-triangulation such that no points will strictly
-inside circumcircle of any triangle. */
-struct Edge {
-  int id; // oidx[id]
-  list<Edge>::iterator twin;
-  Edge(int _id = 0) : id(_id) {}
-};
-struct Delaunay { // 0-base
-  int n;
-  vec<int> oidx;
-  vec<list<Edge>> head; // result udir. graph
-  vec<Pt> p;
-  Delaunay(vec<Pt> _p)
-      : n(ssize(_p)), oidx(n), head(n), p(_p) {
-    iota(ALL(oidx), 0);
-    sort(ALL(oidx), [&](int a, int b) {
-      return pair{p[a].x, p[a].y}
-        < pair{p[b].x, p[b].y}; });
-    for (int i = 0; i < n; i++) p[i] = _p[oidx[i]];
-    divide(0, n - 1);
-  }
-  void add_edge(int u, int v) {
-    head[u].push_front(Edge(v));
-    head[v].push_front(Edge(u));
-    head[u].begin()->twin = head[v].begin();
-    head[v].begin()->twin = head[u].begin();
-  }
-  void divide(int l, int r) {
-    if (l == r) return;
-    if (l + 1 == r) return add_edge(l, l + 1);
-    int mid = (l + r) >> 1, nw[2] = {l, r};
-    divide(l, mid), divide(mid + 1, r);
-    auto gao = [&](int t) {
-      Pt pts[2] = {p[nw[0]], p[nw[1]]};
-      for (auto it : head[nw[t]]) {
-        int v = ori(pts[1], pts[0], p[it.id]);
-        if (v >= 0 && (v || abs2(pts[t ^ 1] -
-            p[it.id]) < abs2(pts[1] - pts[0])))
-          return nw[t] = it.id, true;
-      }
-      return false;
-    };
-    while (gao(0) || gao(1));
-    add_edge(nw[0], nw[1]); // add tangent
-    while (true) {
-      Pt pts[2] = {p[nw[0]], p[nw[1]]};
-      int ch = -1, sd = 0;
-      for (int t = 0; t < 2; t++)
-        for (auto it : head[nw[t]])
-          if (ori(pts[0], pts[1], p[it.id]) > 0
-            && (ch < 0 || point_in_cc(
-                {pts[0], pts[1], p[ch]}, p[it.id])))
-            ch = it.id, sd = t;
-      if (ch == -1) break; // upper common tangent
-      auto& h = head[nw[sd]];
-      for (auto it = h.begin(); it != h.end(); )
-        if (lines_intersect_check({pts[sd], p[it->id]},
-            0, {pts[sd ^ 1], p[ch]}, 0, 1))
-          head[it->id].erase(it->twin), h.erase(it++);
-        else ++it;
-      nw[sd] = ch, add_edge(nw[0], nw[1]);
+// Delaunay triangulation, O(n log n) (KACTL)
+// no duplicate points, |coord| <= 1e9
+// returns each edge once (all collinear: the path)
+vec<pii> delaunay(const vec<Pt> &pts) {
+  int n = ssize(pts);
+  vec<int> id(n), o, v, p, fr; // half-edge e, twin e^1
+  iota(ALL(id), 0); // o/v: next/prev edge around p[e]
+  sort(ALL(id), [&](int a, int b) {
+    return pair{pts[a].x, pts[a].y}
+      < pair{pts[b].x, pts[b].y}; });
+  auto F = [&](int e) { return p[e ^ 1]; };
+  auto sd = [&](int q, int e) {
+    return ori(pts[q], pts[F(e)], pts[p[e]]); };
+  auto circ = [&](int q, int a, int b, int c) {
+    return point_in_cc(
+        {pts[a], pts[b], pts[c]}, pts[q]); };
+  auto make = [&](int a, int b) {
+    int e = ssize(p);
+    if (size(fr)) e = fr.back(), fr.pop_back();
+    else for (auto *w : {&o, &v, &p}) w->resize(e + 2);
+    o[e] = v[e] = e, o[e ^ 1] = v[e ^ 1] = e ^ 1;
+    return p[e] = a, p[e ^ 1] = b, e;
+  };
+  auto splice = [&](int a, int b) {
+    swap(o[a], o[b]), v[o[a]] = a, v[o[b]] = b; };
+  auto connect = [&](int a, int b) {
+    int q = make(F(a), p[b]);
+    splice(q, v[a ^ 1]), splice(q ^ 1, b);
+    return q;
+  };
+  function<pii(int, int)> rec = [&](int l, int r) {
+    if (r - l <= 3) {
+      int a = make(id[l], id[l + 1]), b;
+      if (r - l == 2) return pii{a, a ^ 1};
+      b = make(id[l + 1], id[l + 2]), splice(a ^ 1, b);
+      int s = sd(id[l + 2], a ^ 1);
+      int c = s ? connect(b, a) : -1;
+      return s < 0 ? pii{c ^ 1, c} : pii{a, b ^ 1};
     }
-  }
-};
+    auto [ra, A] = rec(l, (l + r) / 2);
+    auto [B, rb] = rec((l + r) / 2, r);
+    while ((sd(p[B], A) < 0 && (A = v[A ^ 1], 1)) ||
+        (sd(p[A], B) > 0 && (B = o[B ^ 1], 1)));
+    int base = connect(B ^ 1, A);
+    if (p[A] == p[ra]) ra = base ^ 1;
+    if (p[B] == p[rb]) rb = base;
+    auto ok = [&](int e) {
+      return sd(F(e), base) > 0; };
+    auto del = [&](int e, vec<int> &w) {
+      if (ok(e = w[e]))
+        while (circ(F(w[e]), F(base), p[base], F(e))) {
+          int x = w[e];
+          splice(e, v[e]), splice(e ^ 1, v[e ^ 1]);
+          fr.push_back(e & ~1), p[e & ~1] = -1, e = x;
+        }
+      return e;
+    };
+    for (;;) {
+      int L = del(base ^ 1, o), R = del(base, v);
+      if (!ok(L) && !ok(R)) break;
+      if (!ok(L) || (ok(R) &&
+          circ(F(R), p[R], F(L), p[L])))
+        base = connect(R, base ^ 1);
+      else base = connect(base ^ 1, L ^ 1);
+    }
+    return pii{ra, rb};
+  };
+  if (n > 1) rec(0, n);
+  vec<pii> res;
+  for (int e = 0; e < ssize(p); e += 2)
+    if (p[e] >= 0) res.emplace_back(p[e], p[e ^ 1]);
+  return res;
+}
