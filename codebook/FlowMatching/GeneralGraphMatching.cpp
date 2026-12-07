@@ -45,8 +45,11 @@ struct Matching { // 0-based
     }
     return false;
   }
-  int solve() {
+  int solve() { // greedy first, then BFS from free
     int res = 0;
+    for (int x = 0; x < n; x++) for (int u : g[x])
+      if (u != x && match[x] == n && match[u] == n)
+        match[x] = u, match[u] = x, res++;
     for (int x = 0; x < n; x++) if (match[x] == n)
       res += bfs(x);
     return res;
