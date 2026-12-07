@@ -34,8 +34,7 @@ GI<> split_prime(u64 p) {
   while (x * x % p != p - 1);
   return gcd(GI<>{p, 0}, GI<>{i128(x), 1});
 }
-// all z: norm(z) = n >= 1, x > 0, y >= 0, one per
-// associate class); for a, b >= 0 add (0, x) if y = 0
+// all x + yi with x^2 + y^2 = n >= 1, x, y >= 0
 vec<GI<>> norm_eq(u64 n) {
   vec<GI<>> r{{1, 0}};
   auto f = factorize(n);
@@ -60,8 +59,9 @@ vec<GI<>> norm_eq(u64 n) {
     }
     swap(r, nr);
   }
-  for (auto& z : r) {
-    while (z.x <= 0 || z.y < 0) z = z * GI<>{0, 1};
-  }
+  for (auto& z : r)
+    while (z.x <= 0 || z.y < 0) z *= {0, 1};
+  for (int i = ssize(r); i--;)
+    if (!r[i].y) r.push_back({0, r[i].x});
   return r;
 }
