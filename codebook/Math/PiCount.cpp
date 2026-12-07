@@ -1,40 +1,29 @@
-const int V = 10000000, N = 100, M = 100000;
-vec<int> primes;
-bool isp[V];
-int small_pi[V], dp[N][M];
-void sieve(int x){
-  for(int i = 2; i < x; i++) isp[i] = true;
-  isp[0] = isp[1] = false;
-  for(int i = 2; i * i < x; i++) if(isp[i])
-    for(int j = i * i; j < x; j += i) isp[j] = false;
-  for(int i = 2; i < x; i++) {
-    if(isp[i]) primes.push_back(i);
+// #primes <= n, O(n^(3/4) / log n): odd-only Lucy
+// for p <= n^(1/4), then fix x = q * y, q, y > n^(1/4)
+i64 pi_count(i64 n) {
+  if (n < 2) return 0;
+  i64 r = sqrtl(n), s = (r + 1) / 2, c = 0;
+  vec<i64> lo(s), ro(s), hi(s); vec<char> out(r + 1);
+  auto S = [&](i64 v) { return lo[(v - 1) / 2]; };
+  for (i64 i = 0; i < s; i++) lo[i] = i,
+    ro[i] = 2 * i + 1, hi[i] = (n / ro[i] - 1) / 2;
+  for (i64 p = 3; p * p <= r; p += 2) if (!out[p]) {
+    for (i64 i = p; i <= r; i += 2 * p) out[i] = 1;
+    for (i64 k = 0, e = exchange(s, 0); k < e; k++)
+      if (i64 m = ro[k], d = m * p; !out[m])
+        hi[s] = hi[k] + c - (d <= r ? hi[S(d) - c]
+            : S(n / d)), ro[s++] = m;
+    for (i64 i = (r - 1) / 2, j = (r / p - 1) | 1;
+        j >= p; j -= 2)
+      for (i64 x = S(j) - c, e = j * p / 2; i >= e;)
+        lo[i--] -= x;
+    c++;
   }
-}
-void init(){
-  sieve(V);
-  small_pi[0] = 0;
-  for(int i = 1; i < V; i++)
-    small_pi[i] = small_pi[i - 1] + isp[i];
-  for(int i = 0; i < M; i++) dp[0][i] = i;
-  for(int i = 1; i < N; i++) for(int j = 0; j < M; j++)
-    dp[i][j] = dp[i - 1][j]
-        - dp[i - 1][j / primes[i - 1]];
-}
-i64 phi(i64 n, int a){
-  if(!a) return n;
-  if(n < M && a < N) return dp[a][n];
-  if(primes[a - 1] > n) return 1;
-  if(1ll * primes[a - 1] * primes[a - 1] >= n && n < V)
-    return small_pi[n] - a + 1;
-  return phi(n, a - 1) - phi(n / primes[a - 1], a - 1);
-}
-i64 PiCount(i64 n){
-  if(n < V) return small_pi[n];
-  int s = sqrt(n + .5),
-      a = small_pi[(int)cbrt(n + .5)];
-  i64 res = phi(n, a) + a - 1;
-  for (auto p = primes.data() + a; *p <= s; p++) res -=
-      max(0ll, PiCount(n / *p) - PiCount(*p) + 1);
-  return res;
+  for (i64 l = 1; l < s; l++) {
+    i64 m = n / ro[l], e = S(m / ro[l]) - c;
+    hi[0] -= hi[l] - c - l + 1;
+    for (i64 k = l + 1; k <= e; k++)
+      hi[0] += S(m / ro[k]) - c - l + 1;
+  }
+  return hi[0] + 1;
 }
