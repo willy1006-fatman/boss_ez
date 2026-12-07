@@ -15,7 +15,7 @@ bool point_in_convex(auto &C, Pt p, bool strict = 1) {
   return ori(C[a], C[b], p) < r;
 } // 722991
 // -1: out, 0: edge, 1: in
-int point_in_poly(vec<Pt> poly, Pt o, int strict) {
+int point_in_poly(auto &poly, Pt o, int strict) {
   int cnt = 0;
   for (int i = 0; i < ssize(poly); i++) {
     Pt a = poly[i], b = poly[(i + 1) % ssize(poly)];

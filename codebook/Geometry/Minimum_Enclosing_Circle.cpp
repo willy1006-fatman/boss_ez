@@ -1,5 +1,5 @@
 Cir min_enclosing(vec<Pt> p) {
-  random_shuffle(ALL(p));
+  shuffle(ALL(p), mt19937(random_device{}()));
   double r = 0.0;
   Pt cent = p[0];
   for (int i = 1; i < ssize(p); i++) {

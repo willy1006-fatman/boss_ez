@@ -1,5 +1,5 @@
 // identical circles: cross -> x if precision is bad
-auto circles_border(vec<Cir> c, int id) {
+auto circles_border(const vec<Cir> &c, int id) {
   vec<pair<Pt, int>> vv;
   int base = 0;
   for (int i = 0; i < ssize(c); i++) if (id != i) {

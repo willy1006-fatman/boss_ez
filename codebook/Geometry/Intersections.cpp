@@ -1,30 +1,23 @@
 // m=0: segment, m=1: ray from l.a to l.b, m=2: line
+// s = 1: touching at an endpoint does not count
 bool lines_intersect_check(Line l1, int m1, Line l2,
     int m2, int s) {
   auto on = [&](Line l, int m, Pt p) {
     if (ori(l.a, l.b, p) != 0) return false;
-    if (m && abs2(l.a - p) > abs2(l.b - p)) return !!m;
+    if (m && abs2(l.a - p) > abs2(l.b - p))
+      return true;
     return m > 1 || sign((p - l.a) * (p - l.b)) <= -s;
   };
-  if (same_vec(l1, l2, 0)) {
+  Pt u = l1.b - l1.a, v = l2.b - l2.a, w = l2.a - l1.a;
+  auto d = u ^ v, n1 = w ^ v, n2 = w ^ u; // t = n / d
+  if (sign(d) == 0) // parallel: endpoint on the other
     return on(l1, m1, l2.a) || on(l1, m1, l2.b) ||
         on(l2, m2, l1.a) || on(l2, m2, l1.b);
-  }
-  auto good = [&](Line l, int m, Line o) {
-    if (m && abs((l.a - o.a) ^ (l.a - o.b))
-        > abs((l.b - o.a) ^ (l.b - o.b))) return !!m;
-    return m > 1 ||
-        ori(l.a, o.a, o.b) * ori(l.b, o.a, o.b) == -1;
-  };
-  if (good(l1, m1, l2) && good(l2, m2, l1)) return 1;
-  if (!s) {
-    if (m2 != 2 && on(l1, m1, l2.a)) return 1;
-    if (m2 == 0 && on(l1, m1, l2.b)) return 1;
-    if (m1 != 2 && on(l2, m2, l1.a)) return 1;
-    if (m1 == 0 && on(l2, m2, l1.b)) return 1;
-  }
-  return 0;
-} // 56cc8d
+  if (d < 0) d = -d, n1 = -n1, n2 = -n2;
+  auto in = [&](auto n, int m) { return m > 1 ||
+      (sign(n) >= s && (m || sign(d - n) >= s)); };
+  return in(n1, m1) && in(n2, m2);
+}
 // notice two lines are parallel
 auto lines_intersect(Line a, Line b) {
   auto abc = (a.b - a.a) ^ (b.a - a.a);
@@ -40,7 +33,7 @@ vec<Pt> circle_line_intersect(Cir c, Line l) {
       h2 = c.r * c.r - s * s / abs2(v);
   if (sign(h2) == -1) return {};
   if (sign(h2) == 0) return {p};
-  Pt h = (l.b - l.a) / abs(l.b - l.a) * sqrt(h2);
+  Pt h = v * sqrt(h2 / abs2(v));
   return {p - h, p + h};
 } // b7bdce
 // covered area of c1: arc from res[0] to res[1], CCW 

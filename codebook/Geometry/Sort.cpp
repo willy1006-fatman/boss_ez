@@ -1,9 +1,7 @@
 // cmp in Basic: polar angle sort
 // all points are on line ab. closer to a: front
 bool cmp_line(Pt s, Pt t, Pt a, Pt b) {
-  Pt v = a - b;
-  if (sign(v.x)) return sign(s.x - t.x) == sign(v.x);
-  else return sign(s.y - t.y) == sign(v.y);
+  return sign((t - s) * (b - a)) > 0;
 } // 3dc688
 // intersect points polar angle sort, deno: positive
 bool cmp_fraction_polar(auto o, auto s, auto t) {

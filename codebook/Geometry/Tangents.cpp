@@ -21,7 +21,7 @@ auto circles_tangent(Cir c1, Cir c2, int sign1) {
   Pt v = (c2.o - c1.o) / d;
   double c = (c1.r - sign1 * c2.r) / d;
   if (c * c > 1) return res;
-  double h = sqrt(max((double)0.0, 1.0 - c * c));
+  double h = sqrt(max(0., 1 - c * c));
   for (int sign2 = 1; sign2 >= -1; sign2 -= 2) {
     Pt n = Pt(v.x * c - sign2 * h * v.y,
         v.y * c + sign2 * h * v.x);
@@ -33,9 +33,9 @@ auto circles_tangent(Cir c1, Cir c2, int sign1) {
   }
   return res;
 } // 956705
-/* The point should be strictly out of hull
+/* C: CCW, no 3 collinear; p strictly outside
   return arbitrary point on the tangent line */
-pii point_convex_tengent(vec<Pt> &C, Pt p) {
+pii point_convex_tangent(vec<Pt> &C, Pt p) {
   auto gao = [&](int s) {
     return cyc_tsearch(ssize(C), [&](int x, int y)
     { return ori(p, C[x], C[y]) == s; });
