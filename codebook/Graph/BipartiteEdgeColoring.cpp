@@ -1,31 +1,38 @@
-struct BipartiteEdgeColoring { // 1-based
-  // returns edge coloring in adjacent matrix G
-  int n, m;
-  vec<vec<int>> col, G;
-  int find_col(int x) {
-    int c = 1;
-    while (col[x][c]) c++;
-    return c;
+// edges (a, b), 0 <= a < L, 0 <= b < R, multi-edges
+// ok; returns colour of each edge in [0, Delta)
+vec<int> BipartiteEdgeColoring(int L, int R,
+    const vec<pair<int, int>> &E) {
+  int m = ssize(E), n = 0;
+  vec<int> g(L + R), col(m); // g: vertex -> group
+  for (auto [a, b] : E) g[a]++, g[L + b]++;
+  int k = ranges::max(g);
+  for (int i = 0, s = 0; i < L + R; i++) {
+    // group degree sum <= k, so n <= 4m / k + 2
+    if (!i || i == L || s + g[i] > k) n++, s = 0;
+    s += g[i], g[i] = n - 1;
   }
-  void dfs(int v, int c1, int c2) {
-    if (!col[v][c1]) return col[v][c2] = 0, void(0);
-    int u = col[v][c1];
-    dfs(u, c2, c1);
-    col[v][c1] = 0, col[v][c2] = u, col[u][c2] = v;
+  auto other = [&](int e, int v) {
+    return g[E[e].first] ^ g[L + E[e].second] ^ v; };
+  vec adj(n, vec<int>(k, -1)); // adj[v][c]: edge id
+  vec<int> mex(n), ord(m); iota(ALL(ord), 0);
+  // random order: no adversarial input
+  ranges::shuffle(ord, mt19937(random_device{}()));
+  for (int e : ord) {
+    int u = g[E[e].first], v = other(e, u);
+    int c = mex[u], d = mex[v], x = u, end = u;
+    if (adj[v][c] < 0) d = c; // c free at v: no flip
+    for (int t = d; x >= 0; t ^= c ^ d) { // flip path
+      int f = adj[end = x][t]; // from u, d free at u
+      swap(adj[x][c], adj[x][d]);
+      x = f < 0 ? -1 : other(f, x);
+    }
+    adj[u][d] = adj[v][d] = e;
+    for (int y : {u, v, end}) // any free colour works
+      for (int &z = mex[y], t = k;
+          t-- && adj[y][z] >= 0;) z = (z + 1) % k;
   }
-  void solve() {
-    for (int i = 1; i <= n + m; i++)
-      for (int j = 1; j < ssize(col[i]); j++)
-        if (col[i][j])
-          G[i][col[i][j]] = G[col[i][j]][i] = j;
-  } // u = left index, v = right index
-  void add_edge(int u, int v) {
-    int c1 = find_col(u), c2 = find_col(v + n);
-    dfs(u, c2, c1);
-    col[u][c2] = v + n, col[v + n][c2] = u;
-  }
-  void init(int n_, int m_, int d = 0) { // d: max
-    n = n_, m = m_, d = max({n, m, d}); // deg if multi
-    col.assign(n + m + 1, vec<int>(d + 1, 0));
-    G.assign(n + m + 1, vec<int>(n + m + 1, 0)); }
-};
+  for (int v = 0; v < n; v++)
+    for (int c = 0; c < k; c++)
+      if (adj[v][c] >= 0) col[adj[v][c]] = c;
+  return col;
+} // O(m) memory; random order keeps paths short
