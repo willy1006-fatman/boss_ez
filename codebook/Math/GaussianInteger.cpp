@@ -39,9 +39,9 @@ GI<> split_prime(u64 p) {
 vec<GI<>> norm_eq(u64 n) {
   vec<GI<>> r{{1, 0}};
   auto f = factorize(n);
-  for (size_t i = 0, j = 0; i < size(f); i = j) {
+  for (int i = 0, j = 0; i < ssize(f); i = j) {
     u64 p = f[i];
-    while (j < size(f) && f[j] == p) j++;
+    while (j < ssize(f) && f[j] == p) j++;
     int e = j - i, lo = 0;
     GI<> q{p, 0};
     if (p % 4 == 3) {
