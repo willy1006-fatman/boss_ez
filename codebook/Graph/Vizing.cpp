@@ -1,59 +1,40 @@
-struct Vizing { // 1-based
-  // returns edge coloring in adjacent matrix G
-  int n;
-  vec<vec<int>> C, G;
-  vec<int> X, vst;
-  vec<pii> E;
-  void solve() {
-    auto update = [&](int u)
-    { for (X[u] = 1; C[u][X[u]]; X[u]++); };
-    auto color = [&](int u, int v, int c) {
-      int p = G[u][v];
-      G[u][v] = G[v][u] = c;
-      C[u][c] = v, C[v][c] = u;
-      C[u][p] = C[v][p] = 0;
-      if (p) X[u] = X[v] = p;
-      else update(u), update(v);
-      return p;
-    };
-    auto flip = [&](int u, int c1, int c2) {
-      int p = C[u][c1];
-      swap(C[u][c1], C[u][c2]);
-      if (p) G[u][p] = G[p][u] = c2;
-      if (!C[u][c1]) X[u] = c1;
-      if (!C[u][c2]) X[u] = c2;
-      return p;
-    };
-    fill(1 + ALL(X), 1);
-    for (int t = 0; t < ssize(E); t++) {
-      auto [u, v0] = E[t];
-      int v = v0, c0 = X[u], c = c0, d;
-      vec<pii> L;
-      fill(1 + ALL(vst), 0);
-      while (!G[u][v0]) {
-        L.emplace_back(v, d = X[v]);
-        if (!C[v][c]) {
-          for (int a = ssize(L) - 1; a >= 0; a--) 
-            c = color(u, L[a].first, c);
-        } else if (!C[u][d]) {
-          for (int a = ssize(L) - 1; a >= 0; a--) 
-            color(u, L[a].first, L[a].second);
-        } else if (vst[d]) break;
-        else vst[d] = 1, v = C[u][d];
-      }
-      if (!G[u][v0]) {
-        for (; v; v = flip(v, c, d), swap(c, d));
-        if (int a; C[u][c0]) {
-          for (a = ssize(L) - 2;
-            a >= 0 && L[a].second != c; a--);
-          for (; a >= 0; a--)
-            color(u, L[a].first, L[a].second);
-        }
-        else --t;
-      }
+// 0-based, simple graph; returns the colour of each
+// edge in [0, Delta]; O(nm) time, O(n Delta) memory
+vec<int> Vizing(int n, const vec<pii> &E) {
+  vec<int> deg(n + 1), mex(n), fan(n + 1), col(n + 1);
+  for (auto [u, v] : E) deg[u]++, deg[v]++;
+  int k = ranges::max(deg) + 1; // number of colours
+  vec adj(n, vec<int>(k, -1)); // u's neighbour by c
+  vec<int> loc(k);
+  for (auto [u, v] : E) {
+    loc.assign(k, 0); // fan[i] gets col[i] on rotate
+    int c = mex[u], d, x = u, end = u, i = 0, m = 0;
+    fan[0] = v;
+    while (d = mex[v], !loc[d] && adj[u][d] >= 0) {
+      v = adj[u][d], loc[d] = ++m;
+      col[m] = d, fan[m] = v;
     }
+    col[loc[d]] = c; // flip c/d path from u
+    for (int t = d; x >= 0; t ^= c ^ d, x = adj[x][t])
+      swap(adj[x][t], adj[end = x][t ^ c ^ d]);
+    while (adj[fan[i]][d] >= 0) {
+      int l = fan[i], r = fan[++i], e = col[i];
+      adj[u][e] = l, adj[l][e] = u;
+      adj[r][e] = -1, mex[r] = e;
+    }
+    adj[u][d] = fan[i], adj[fan[i]][d] = u;
+    for (int y : {fan[0], u, end}) // any free colour
+      for (int &z = mex[y], t = k;
+          t-- && adj[y][z] >= 0;) z = (z + 1) % k;
   }
-  void add_edge(int u, int v) { E.emplace_back(u, v); }
-  Vizing(int _n) : n(_n), C(n + 1, vec<int>(n + 1)),
-  G(n + 1, vec<int>(n + 1)), X(n + 1), vst(n + 1) {}
-};
+  vec<vec<int>> out(n);
+  vec<int> ans(size(E)), at(n);
+  for (int i = 0; i < ssize(E); i++)
+    out[E[i].first].push_back(i);
+  for (int u = 0; u < n; u++) {
+    for (int c = 0; c < k; c++)
+      if (adj[u][c] >= 0) at[adj[u][c]] = c;
+    for (int i : out[u]) ans[i] = at[E[i].second];
+  }
+  return ans;
+}
