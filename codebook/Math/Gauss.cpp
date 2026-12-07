@@ -1,5 +1,5 @@
 auto gauss(vec<vec<int>> a, vec<int> b) {
-  // solve ax = b
+  // solve ax = b; float: max |a| pivot, eps zero test
   int n = size(a), m = size(a[0]), rk = 0;
   vec<int> depv, free(m, true);
   for (int i = 0; i < m; i++) {
