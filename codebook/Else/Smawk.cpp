@@ -1,40 +1,53 @@
-i64 f(int l, int r) { }
-bool select(int r, int u, int v) {
-  // if f(r, v) is better than f(r, u), return true
-  return f(r, u) < f(r, v);
+// a[i] = leftmost argmin_j f(i, j), i < n, j < m,
+// a must be nondecreasing; O((n + m) log n) calls
+template <class F, class C = less<>>
+vec<int> monotone_minima(int n, int m, F f,
+    C cmp = {}) {
+  vec<int> a(n);
+  auto rec = [&](auto &self, int l, int r, int jl,
+      int jr) -> void {
+    if (l >= r) return;
+    int i = (l + r) / 2;
+    auto b = f(i, a[i] = jl);
+    for (int j = jl + 1; j < jr; j++)
+      if (auto x = f(i, j); cmp(x, b)) b = x, a[i] = j;
+    self(self, l, i, jl, a[i] + 1);
+    self(self, i + 1, r, a[i], jr);
+  };
+  return rec(rec, 0, n, 0, m), a;
 }
-// For all 2x2 submatrix: (x < y => y is better than x)
-// If M[1][0] < M[1][1], M[0][0] < M[0][1]
-// If M[1][0] == M[1][1], M[0][0] <= M[0][1]
-// M[i][ans_i] is the best value in the i-th row
-vec<int> solve(vec<int> &r, vec<int> &c) {
-  const int n = size(r);
-  if (n == 0) return {};
-  vec<int> c2;
-  for (const int &i : c) {
-    while (!c2.empty() && select(r[ssize(c2) - 1],
-        c2.back(), i)) c2.pop_back();
-    if (ssize(c2) < n) c2.push_back(i);
-  }
-  vec<int> r2;
-  for (int i = 1; i < n; i += 2) r2.push_back(r[i]);
-  const auto a2 = solve(r2, c2);
-  vec<int> ans(n);
-  for (int i = 0; i < ssize(a2); i++)
-    ans[i * 2 + 1] = a2[i];
-  int j = 0;
-  for (int i = 0; i < n; i += 2) {
-    ans[i] = c2[j];
-    int end = i + 1 == n ? c2.back() : ans[i + 1];
-    while (c2[j] != end) {
-      j++;
-      if (select(r[i], ans[i], c2[j])) ans[i] = c2[j];
+// a[i] = leftmost argmin_j f(i, j), i < n, j < m, f
+// totally monotone, e.g. Monge: f(i, j) + f(k, l) <=
+// f(i, l) + f(k, j) for i < k, j < l; O(n + m) calls
+template <class F, class C = less<>>
+vec<int> smawk(int n, int m, F f, C cmp = {}) {
+  using T = decltype(f(0, 0));
+  // rows o, o + d, o + 2d, ... < n; columns c
+  auto rec = [&](auto &self, int o, int d,
+      const vec<int> &c) -> vec<int> {
+    if (o >= n) return {};
+    int h = (n - 1 - o) / d + 1;
+    auto R = [&](int t) { return o + t * d; };
+    vec<int> s, a(h);
+    vec<T> v; // v[t] = f(R(t), s[t])
+    for (int j : c) {
+      while (size(s) &&
+          cmp(f(R(size(s) - 1), j), v.back()))
+        s.pop_back(), v.pop_back();
+      if (ssize(s) < h)
+        v.push_back(f(R(size(s)), j)), s.push_back(j);
     }
-  }
-  return ans;
-}
-vec<int> smawk(int n, int m) {
-  vec<int> row(n), col(m);
-  iota(ALL(row), 0), iota(ALL(col), 0);
-  return solve(row, col);
+    auto a2 = self(self, o + d, d * 2, s);
+    for (int i = 0, k = 0; i < h; i += 2) {
+      int e = i + 1 < h ? a[i + 1] = a2[i / 2]
+          : s.back();
+      T b = f(R(i), a[i] = s[k]);
+      while (s[k] != e)
+        if (T x = f(R(i), s[++k]); cmp(x, b))
+          b = x, a[i] = s[k];
+    }
+    return a;
+  };
+  vec<int> c(m);
+  return iota(ALL(c), 0), rec(rec, 0, 1, c);
 }

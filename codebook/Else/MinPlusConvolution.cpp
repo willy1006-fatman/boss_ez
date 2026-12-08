@@ -1,16 +1,18 @@
-// a is convex a[i+1]-a[i] <= a[i+2]-a[i+1]
-vec<int> min_plus_convolution(auto &a, auto &b) {
-  int n = size(a), m = size(b);
-  vec<int> c(n + m - 1, infty<int>);
-  auto dc = [&](auto Y, int l, int r, int jl, int jr) {
-    if (l > r) return;
-    int mid = (l + r) / 2, from = -1, &best = c[mid];
-    for (int j = jl; j <= jr; j++)
-      if (int i = mid - j; i >= 0 && i < n)
-        if (best > a[i] + b[j]) 
-          best = a[i] + b[j], from = j;
-    Y(Y, l, mid - 1, jl, from);
-    Y(Y, mid + 1, r, from, jr);
+// c[k] = min_j a[k - j] + b[j], a convex, b arbitrary
+// out-of-range a[i] = convex extension by +inf;
+// uses monotone_minima (or smawk, same interface)
+template <class T>
+vec<T> min_plus_conv(const vec<T> &a,
+    const vec<T> &b) {
+  int n = size(a), m = size(b), N = n + m - 1;
+  if (!n || !m) return {};
+  auto f = [&](int k, int j) {
+    int i = k - j;
+    return pair{max({0, -i, i - n + 1}),
+        a[clamp(i, 0, n - 1)] + b[j]};
   };
-  return dc(dc, 0, n - 1 + m - 1, 0, m - 1), c;
+  auto p = monotone_minima(N, m, f);
+  vec<T> c(N);
+  for (int k = 0; k < N; k++) c[k] = f(k, p[k]).second;
+  return c;
 }
