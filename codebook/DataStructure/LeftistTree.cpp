@@ -1,29 +1,22 @@
-template <class T> struct LeftistTree { // max heap
-  struct node {
-    T key; int rk = 0, size = 1; T sum = key;
-    node *l = 0, *r = 0;
-  };
-  node *rt = nullptr;
-  static int rk(node *p) { return p ? p->rk : -1; }
-  static int sz(node *p) { return p ? p->size : 0; }
-  static T sum(node *p) { return p ? p->sum : T(0); }
-  static node *merge(node *a, node *b) {
-    if (!a || !b) return a ? a : b;
-    if (a->key < b->key) swap(a, b);
-    a->r = merge(a->r, b);
-    if (rk(a->r) > rk(a->l)) swap(a->r, a->l);
-    a->rk = rk(a->r) + 1;
-    a->size = sz(a->l) + sz(a->r) + 1;
-    a->sum = sum(a->l) + sum(a->r) + a->key;
-    return a;
+// max heap, nodes in a shared pool t (t[0] = empty);
+// P = 1: persistent, merge copies (version = rt)
+template <class T, bool P = false> struct LeftistTree {
+  struct node { T x; int l, r, rk; };
+  static inline vec<node> t{{T{}, 0, 0, -1}};
+  int rt = 0;
+  static int merge(int a, int b) {
+    if (!a || !b) return a | b;
+    if (t[a].x < t[b].x) swap(a, b);
+    if (P) t.push_back(t[a]), a = ssize(t) - 1;
+    int r = merge(t[a].r, b); auto &u = t[a]; u.r = r;
+    if (t[u.l].rk < t[r].rk) swap(u.l, u.r);
+    return u.rk = t[u.r].rk + 1, a;
   }
-  void meld(LeftistTree &o) {
-    if (this != &o) rt = merge(rt, exchange(o.rt, {}));
-  }
-  void push(T x) { rt = merge(rt, new node{x}); }
-  void pop() { // requires non-empty
-    delete exchange(rt, merge(rt->l, rt->r)); }
-  T top() { return rt->key; }
-  int size() { return sz(rt); }
-  T sum() { return sum(rt); }
+  void meld(LeftistTree &o) { // !P: o becomes empty
+    if (this != &o) rt = merge(rt, o.rt), o.rt *= P; }
+  void push(T x) { t.push_back({x, 0, 0, 0});
+    rt = merge(rt, ssize(t) - 1); }
+  void pop() { rt = merge(t[rt].l, t[rt].r); }
+  T top() { return t[rt].x; }
+  bool empty() { return !rt; }
 };
