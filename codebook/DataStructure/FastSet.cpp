@@ -27,7 +27,7 @@ struct FastSet {
   }
   int prev(int x) {
     for (int h = 0; h < ssize(a) && x >= 0;
-        h++, x = (x >> 6) - 1)
+        h++, x = x / 64 - 1)
       if (u64 d = a[h][x >> 6] << (63 - (x & 63))) {
         for (x -= countl_zero(d); h--;)
           x = x << 6 | (63 - countl_zero(a[h][x]));
