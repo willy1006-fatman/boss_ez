@@ -1,6 +1,11 @@
-const int size = 256 << 20;
-register long rsp asm("rsp");
-char *p = (char*)malloc(size) + size, *bk = (char*)rsp;
-__asm__("movq %0, %%rsp\n"::"r"(p));
-// main
-__asm__("movq %0, %%rsp\n"::"r"(bk));
+// run solve() on a 512MB stack (-pthread: old glibc)
+#include <pthread.h>
+void solve();
+int main() {
+  pthread_attr_t a; pthread_t t;
+  pthread_attr_init(&a);
+  pthread_attr_setstacksize(&a, 1 << 29);
+  pthread_create(&t, &a, [](void *) -> void * {
+    return solve(), nullptr; }, nullptr);
+  pthread_join(t, nullptr);
+}
