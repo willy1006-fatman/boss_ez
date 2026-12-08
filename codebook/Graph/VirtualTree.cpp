@@ -1,17 +1,14 @@
-// need lca, in, out
+// need lca, in; afterwards v = all virtual-tree
+// vertices in dfs order (v[0] = root); returns
+// edges {parent, child}
 vec<pii> virtual_tree(vec<int> &v) {
-  auto cmp = [&](int x, int y) {return in[x] < in[y];};
-  sort(ALL(v), cmp);
+  auto c = [&](int x, int y) { return in[x] < in[y]; };
+  sort(ALL(v), c);
   for (int i = 1, m = ssize(v); i < m; i++)
     v.push_back(lca(v[i - 1], v[i]));
-  sort(ALL(v), cmp);
-  v.resize(unique(ALL(v)) - v.begin());
-  vec<int> stk(1, v[0]);
+  sort(ALL(v), c), v.erase(unique(ALL(v)), end(v));
   vec<pii> res;
-  for (int i = 1; i < ssize(v); i++) {
-    int x = v[i];
-    while (out[stk.back()] < out[x]) stk.pop_back();
-    res.emplace_back(stk.back(), x), stk.push_back(x);
-  }
+  for (int i = 1; i < ssize(v); i++)
+    res.emplace_back(lca(v[i - 1], v[i]), v[i]);
   return res;
 }
