@@ -1,30 +1,17 @@
-// need add, sub, mul
-// min |c|: a_n = sum_j c_j a_{n-j-1}, 0-based
-// O(N^2), if |c| = k, |a| >= 2k sure correct
-vec<int> BerlekampMassey(vec<int> a) {
-  auto f = [&](vec<int> v, i64 c)
-  { for (int &x : v) x = mul(x, c); return v; };
-  vec<int> c, best;
-  int pos = 0, n = ssize(a);
-  for (int i = 0; i < n; i++) {
-    int error = a[i];
-    for (int j = 0; j < ssize(c); j++)
-      error = sub(error, mul(c[j], a[i - 1 - j]));
-    if (error == 0) continue;
-    int inv = Pow(error, mod - 2);
-    if (c.empty()) {
-      c.resize(i + 1), pos = i, best.push_back(inv);
-    } else {
-      vec<int> fix = f(best, error);
-      fix.insert(fix.begin(), i - pos - 1, 0);
-      if (ssize(fix) >= ssize(c)) {
-        best = f(c, sub(0, inv));
-        best.insert(best.begin(), inv);
-        pos = i, c.resize(ssize(fix));
-      }
-      for (int j = 0; j < ssize(fix); j++)
-        c[j] = add(c[j], fix[j]);
-    }
+// min c: a_n = sum_j c_j a_{n-1-j} (0-based); T: a
+// field, e.g. Mint<P>; O(n^2), exact if |a| >= 2|c|
+template <class T> vec<T> berlekamp_massey(vec<T> a) {
+  int n = size(a), L = 0, m = 1;
+  vec<T> C(n + 1), B(C), t; C[0] = B[0] = 1; T b = 1;
+  for (int i = 0; i < n; i++, m++) {
+    T d = a[i];
+    for (int j = 1; j <= L; j++) d += C[j] * a[i - j];
+    if (d == 0) continue;
+    T k = d / b; t = C;
+    for (int j = m; j <= n; j++) C[j] -= k * B[j - m];
+    if (2 * L <= i) L = i + 1 - L, B = t, b = d, m = 0;
   }
-  return c;
+  C.resize(L + 1), C.erase(begin(C));
+  for (T &x : C) x = -x;
+  return C;
 }
