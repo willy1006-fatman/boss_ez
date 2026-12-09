@@ -25,5 +25,5 @@ vec<u64> factorize(u64 n) {
         p = u128(p) * (max(x, y) - min(x, y)) % n,
         g = ++i % 64 && i < len ? 1 : gcd(p, n);
   auto l = factorize(g), r = factorize(n / g);
-  l.insert(end(l), ALL(r)), ranges::sort(l); return l;
+  l.insert(end(l), ALL(r)), sort(ALL(l)); return l;
 }
