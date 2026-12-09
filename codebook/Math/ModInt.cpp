@@ -1,19 +1,29 @@
+// r * a^k, f associative, k >= 0
+template <class T, class F = multiplies<>>
+T Pow(T a, u64 k, T r = 1, F f = {}) {
+  for (; k; k /= 2, a = f(a, a))
+    if (k & 1) r = f(r, a);
+  return r; }
 #define OP(o, e) \
     Mint& operator o##=(Mint b) { e; return *this; } \
     friend inline Mint operator o \
         (Mint a, Mint b) { return a o##= b; }
-template <int P, int G = 3> struct Mint {
-  static constexpr int mod = P, g = G;
-  constexpr Mint(i64 x = 0) : v((x % P + P) % P) {}
-  OP(+, v = min(v + b.v, v + b.v - P))
-  OP(-, v = min(v - b.v, v - b.v + P))
-  OP(*, v = 1ULL * v * b.v % P)
-  OP(/, *this *= b.pow(P - 2))
+template <int P, int G> struct ModBase {
+  static constexpr int mod = P, g = G; };
+template <int Id> struct ModBase<0, Id> { // runtime
+  static inline int mod = 2, g; }; // 2: Poly::W{1}
+template <int P, int G = 3>
+struct Mint : ModBase<P, G> {
+  using ModBase<P, G>::mod;
+  constexpr Mint(i64 x = 0)
+      : v((x % mod + mod) % mod) {}
+  OP(+, v = min(v + b.v, v + b.v - mod))
+  OP(-, v = min(v - b.v, v - b.v + mod))
+  OP(*, v = u64(v) * b.v % mod)
+  OP(/, *this *= b.pow(mod - 2))
   Mint operator-() const { return 0 - *this; }
-  Mint pow(i64 k) const { Mint r = 1, b = *this;
-    for (; k; k /= 2, b *= b) if (k & 1) r *= b;
-    return r; }
-  bool operator==(const Mint&) const = default;
+  Mint pow(u64 k) const { return Pow(*this, k); }
+  bool operator==(Mint b) const { return v == b.v; }
   constexpr unsigned get() const { return v; }
   friend ostream& operator<<(ostream& os, Mint a) {
     return os << a.v; }
