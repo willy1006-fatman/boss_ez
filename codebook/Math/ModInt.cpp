@@ -15,8 +15,7 @@ template <int Id> struct ModBase<0, Id> { // runtime
 template <int P, int G = 3>
 struct Mint : ModBase<P, G> {
   using ModBase<P, G>::mod;
-  constexpr Mint(i64 x = 0)
-      : v((x % mod + mod) % mod) {}
+  Mint(i64 x = 0) : v((x % mod + mod) % mod) {}
   OP(+, v = min(v + b.v, v + b.v - mod))
   OP(-, v = min(v - b.v, v - b.v + mod))
   OP(*, v = u64(v) * b.v % mod)
@@ -24,7 +23,7 @@ struct Mint : ModBase<P, G> {
   Mint operator-() const { return 0 - *this; }
   Mint pow(u64 k) const { return Pow(*this, k); }
   bool operator==(Mint b) const { return v == b.v; }
-  constexpr unsigned get() const { return v; }
+  unsigned get() const { return v; }
   friend ostream& operator<<(ostream& os, Mint a) {
     return os << a.v; }
   friend istream& operator>>(istream& is, Mint& a) {
