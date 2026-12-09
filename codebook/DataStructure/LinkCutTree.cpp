@@ -72,17 +72,4 @@ template <class M> struct LCT {
     access(u); return access(v); }
   bool connected(int u, int v) {
     return find_root(u) == find_root(v); }
-  void build_prod(auto f) {
-    vec<int> deg(n + 1);
-    for (int u = 0; u < n; u++)
-      ++deg[p[u]], vir[u] = {};
-    for (int i = 0; i < n; i++) {
-      x[i] = f(i); // rebuild when all children ready
-      for (int u = i; !deg[u]--; u = p[u]) {
-        push(u); pull(u);
-        if (p[u] == n) break;
-        if (!dir(u)) vir[p[u]] += sum[u];
-      }
-    }
-  }
 };
