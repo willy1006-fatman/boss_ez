@@ -1,6 +1,6 @@
-// log_{T::g} x, P > 2; O(sqrt P) build, O(log) query
+// log_{T::g} x mod P; O(sqrt P) build, O(log) query
 template <class T> struct FixedLog {
-  int P = T::mod, Q = P - 1, M = sqrt(P) + 1;
+  int P = T::mod, Q = P - 1, M = sqrt(P - 2) + 1;
   vec<int> lg = vec<int>(M + 1), lp = lg;
   int md(i64 v) const { return (v % Q + Q) % Q; }
   FixedLog() {
