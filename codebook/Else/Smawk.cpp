@@ -1,8 +1,7 @@
 // a[i] = leftmost argmin_j f(i, j), i < n, j < m,
 // a must be nondecreasing; O((n + m) log n) calls
 template <class F, class C = less<>>
-vec<int> monotone_minima(int n, int m, F f,
-    C cmp = {}) {
+auto monotone_minima(int n, int m, F f, C cmp = {}) {
   vec<int> a(n);
   auto rec = [&](auto &self, int l, int r, int jl,
       int jr) -> void {
@@ -20,7 +19,7 @@ vec<int> monotone_minima(int n, int m, F f,
 // Monge: f(i, j) + f(k, l) <= f(i, l) + f(k, j) for
 // i < k, j < l; O(n + m) calls
 template <class F, class C = less<>>
-vec<int> smawk(int n, int m, F f, C cmp = {}) {
+auto smawk(int n, int m, F f, C cmp = {}) {
   using T = decltype(f(0, 0));
   auto rec = [&](auto &self, const vec<int> &r,
       const vec<int> &c) -> vec<int> {
