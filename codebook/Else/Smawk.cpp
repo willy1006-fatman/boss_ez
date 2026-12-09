@@ -16,38 +16,35 @@ vec<int> monotone_minima(int n, int m, F f,
   };
   return rec(rec, 0, n, 0, m), a;
 }
-// a[i] = leftmost argmin_j f(i, j), i < n, j < m, f
-// totally monotone, e.g. Monge: f(i, j) + f(k, l) <=
-// f(i, l) + f(k, j) for i < k, j < l; O(n + m) calls
+// same as monotone_minima, f totally monotone, e.g.
+// Monge: f(i, j) + f(k, l) <= f(i, l) + f(k, j) for
+// i < k, j < l; O(n + m) calls
 template <class F, class C = less<>>
 vec<int> smawk(int n, int m, F f, C cmp = {}) {
   using T = decltype(f(0, 0));
-  // rows o, o + d, o + 2d, ... < n; columns c
-  auto rec = [&](auto &self, int o, int d,
+  auto rec = [&](auto &self, const vec<int> &r,
       const vec<int> &c) -> vec<int> {
-    if (o >= n) return {};
-    int h = (n - 1 - o) / d + 1;
-    auto R = [&](int t) { return o + t * d; };
-    vec<int> s, a(h);
-    vec<T> v; // v[t] = f(R(t), s[t])
+    const int h = size(r); vec<int> a(h), nr, s;
+    if (!h) return a;
+    vec<T> v; // v[t] = f(r[t], s[t])
     for (int j : c) {
-      while (size(s) &&
-          cmp(f(R(size(s) - 1), j), v.back()))
+      for (int t; (t = size(s)) &&
+          cmp(f(r[t - 1], j), v.back()); )
         s.pop_back(), v.pop_back();
-      if (ssize(s) < h)
-        v.push_back(f(R(size(s)), j)), s.push_back(j);
+      if (int t = size(s); t < h)
+        v.push_back(f(r[t], j)), s.push_back(j);
     }
-    auto a2 = self(self, o + d, d * 2, s);
+    for (int i = 1; i < h; i += 2) nr.push_back(r[i]);
+    auto na = self(self, nr, s);
     for (int i = 0, k = 0; i < h; i += 2) {
-      int e = i + 1 < h ? a[i + 1] = a2[i / 2]
-          : s.back();
-      T b = f(R(i), a[i] = s[k]);
-      while (s[k] != e)
-        if (T x = f(R(i), s[++k]); cmp(x, b))
+      if (i + 1 < h) a[i + 1] = na[i / 2];
+      int e = i + 1 < h ? a[i + 1] : s.back();
+      for (T b = f(r[i], a[i] = s[k]); s[k] != e; )
+        if (T x = f(r[i], s[++k]); cmp(x, b))
           b = x, a[i] = s[k];
     }
     return a;
   };
-  vec<int> c(m);
-  return iota(ALL(c), 0), rec(rec, 0, 1, c);
+  vec<int> r(n), c(m); iota(ALL(r), 0);
+  return iota(ALL(c), 0), rec(rec, r, c);
 }
