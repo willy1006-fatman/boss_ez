@@ -24,13 +24,10 @@ template <class T = i128> struct GI {
 GI<> split_prime(u64 p) {
   if (p == 2) return {1, 1};
   static mt19937_64 rng(7122);
-  auto pw = [p](u128 a, u64 e) {
-    u128 r = 1;
-    for (; e; e >>= 1, a = a * a % p)
-      if (e & 1) r = r * a % p;
-    return r; };
+  auto f = [p](u128 a, u64 b) -> u64 {
+    return a * b % p; };
   u128 x; // x^2 = -1, then pi = gcd(p, x + i)
-  do x = pw(rng() % p, p / 4);
+  do x = Pow<u64>(rng() % p, p / 4, 1, f);
   while (x * x % p != p - 1);
   return gcd(GI<>{p, 0}, GI<>{i128(x), 1});
 }
