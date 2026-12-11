@@ -18,3 +18,5 @@ sed 's|) {  }$|);|' $C/Geometry/PointInTriangle.cpp > build/PointInTriangle_decl
 sed -e 's|void down() {} // lazy tag placeholder|TREAP_NODE|' \
     -e 's|size = 1 + sz(l) + sz(r); return this; }|size = 1 + sz(l) + sz(r); TREAP_UP; return this; }|' \
     -e 's|// operate|TREAP_OP;|' $C/DataStructure/Treap.cpp > build/Treap_hook.cpp
+# Fwt: skeleton; "// do something" becomes FWT_OP (x = a[j ^ 1 << i], y = a[j]); subs_conv stub dropped
+sed 's|// do something|FWT_OP;|' $C/Polynomial/Fwt.cpp | awk '/^vec<int> subs_conv/ { exit } 1' > build/Fwt_hook.cpp
