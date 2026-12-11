@@ -629,6 +629,6 @@
 
 ### 9-19. Chordal Graph
 
-- 簡略概要：MCS + 驗證，判斷弦圖，是的話回傳 perfect elimination ordering，不是的話回傳 $\{v, p, w\}$（$p, w$ 是 $v$ 後面的鄰居且不相鄰），$O((n + m) \log n)$，20 行；induced cycle 的找法寫在註解：在 $G - (N[v] \setminus \{p, w\})$ 上 BFS $p \to w$ 的最短路，$v, w, \dots, p$ 就是長度 $\ge 4$ 的 induced cycle
-- 測試狀態：本地對拍（照註解在 `stress/Graph/chordal_cycle.h` 補找環，直接驗證輸出：PEO 性質 / 環長 $\ge 4$、相鄰有邊、沒有弦；YES/NO 對貪心刪 simplicial 點的暴力；區間圖、k-tree、隨機圖、長環）；Library Checker `chordal_graph_recognition`（0.14s / 5s）
-- 備註：本來應該放在 Graph，但放進去後面每頁都會移，所以放在 Else 最後面（只動第 1、25 頁）。MCS 用 lazy bucket：拜訪時不 pop，之後當成過期項目跳過；`par[u]` 在 MCS 時記「最後一個拜訪到的鄰居」，就是比 $u$ 晚、位置最小的鄰居 $p$。驗證時每個 $v$ 只要檢查 $p$ 和其他比 $v$ 晚的鄰居都相鄰（從後往前歸納）。最短路沒有弦、內部點不和 $v$ 相鄰、$p, w$ 不相鄰，所以是 induced cycle；路徑一定存在來自 MCS 的性質（Tarjan–Yannakakis），沒有自己證，對拍和 Library Checker 都沒遇過找不到。拿到 PEO 後：最大 clique $= \max_v (1 + |N^+(v)|)$、照 MCS 順序貪心著色是最佳、照 PEO 順序貪心取點是最大獨立集
+- 簡略概要：MCS + 驗證，判斷弦圖，是的話回傳 perfect elimination ordering，不是的話回傳 $\{v, p, w\}$（$p, w$ 是 $v$ 後面的鄰居且不相鄰），$O((n + m) \log n)$，20 行（含 4 行註解）；induced cycle 的找法和 PEO 的應用寫在註解：在 $G - (N[v] \setminus \{p, w\})$ 上 BFS $p \to w$ 的最短路，$v, w, \dots, p$ 就是長度 $\ge 4$ 的 induced cycle
+- 測試狀態：本地對拍（照註解在 `stress/Graph/chordal_cycle.h` 補找環，直接驗證輸出：PEO 性質 / 環長 $\ge 4$、相鄰有邊、沒有弦；YES/NO 對貪心刪 simplicial 點的暴力；區間圖、k-tree、隨機圖、長環；$n \le 12$ 的弦圖另外驗證註解寫的應用：最大 clique、著色數（獨立集覆蓋 DP）、倒序 PEO 貪心著色、PEO 順序貪心最大獨立集都和暴力一樣）；Library Checker `chordal_graph_recognition`（0.19s / 5s）
+- 備註：本來應該放在 Graph，但我們太早印模版了，印完又抓到其他地方的 bug，所以決定只重印壞掉的幾頁。這本來也不在 codebook 裡面，因為要重印乾脆把他放進去了。MCS 用 lazy bucket：拜訪時不 pop，之後當成過期項目跳過；`par[u]` 在 MCS 時記「最後一個拜訪到的鄰居」，就是比 $u$ 晚、位置最小的鄰居 $p$。驗證時每個 $v$ 只要檢查 $p$ 和其他比 $v$ 晚的鄰居都相鄰（從後往前歸納）。最短路沒有弦、內部點不和 $v$ 相鄰、$p, w$ 不相鄰，所以是 induced cycle；路徑一定存在來自 MCS 的性質（Tarjan–Yannakakis），沒有自己證，對拍和 Library Checker 都沒遇過找不到。拿到 PEO 後：最大 clique $= \max_v (1 + |N^+(v)|)$、照 MCS 順序貪心著色是最佳、照 PEO 順序貪心取點是最大獨立集
