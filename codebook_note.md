@@ -2,7 +2,7 @@
 
 - 編號對應 codebook PDF 的章節編號
 - 「本地對拍」指 repo 裡的 `stress/<分類>/<模版>.cpp`：直接 include 目前的模版，和暴力解大量隨機比對；`stress/run.sh` 全部跑一次（預設開 ASan / UBSan，`FAST=1` 關掉）。每個測試都做過 mutation test（故意改壞模版，確認測試會失敗）
-- 「Library Checker」指 `verify/` 用本地架的 Library Checker 測資跑（`verify/run.sh`），共 68 個測試，全部 AC；附連結的是另外在 judge.yosupo.jp 上交過的
+- 「Library Checker」指 `verify/` 用本地架的 Library Checker 測資跑（`verify/run.sh`），共 71 個測試，全部 AC；附連結的是另外在 judge.yosupo.jp 上交過的
 - 其他 OJ 的題目放在 `verify/external/`：`check.py` 和暴力解對拍，`bundle.sh` 把 include 展開成單一檔案方便上傳
 - 測試狀態更新於 2026-12-11
 
@@ -120,7 +120,7 @@
 ### 4-1. Centroid Decomposition
 
 - 簡略概要：重心剖分，建 centroid tree 並記錄到各層重心的距離
-- 測試狀態：本地對拍；Library Checker `frequency_table_of_tree_distance`（搭配 7-2 任意模數卷積、6-5 CRT）
+- 測試狀態：本地對拍；Library Checker `frequency_table_of_tree_distance`（搭配 7-2 任意模數卷積直接拿精確值）
 
 ### 4-2. Edge BCC
 
@@ -177,6 +177,12 @@
 - 簡略概要：最大團（MaxCliqueDyn，bitset）
 - 測試狀態：本地對拍；Library Checker `maximum_independent_set`
 
+
+### 4-x. Tree Distance Frequency（未收進 PDF，`codebook/Graph/TreeDistFreq.cpp`）
+
+- 簡略概要：樹上每個距離的點對數，長鏈剖分 + 卷積 + Fenwick 修正項，O(n log n)，75 行；需要自己提供精確的 `conv`（例如 7-2 MulAnyMod）
+- 測試狀態：本地對拍；Library Checker `frequency_table_of_tree_distance`（0.34s，重心分解 + MulAnyMod 版 1.72s）
+- 備註：太長（約一欄半）且 PDF 已滿 25 頁，所以沒放進 content.tex；一般題目用 4-1 重心分解就夠
 ## 5. String
 
 ### 5-1. Aho-Corasick Automaton
@@ -254,12 +260,12 @@
 ### 6-4. Ext GCD
 
 - 簡略概要：擴展歐幾里得
-- 測試狀態：本地對拍（和 6-5 一起測）；透過 6-5 通過 Library Checker `frequency_table_of_tree_distance`
+- 測試狀態：本地對拍（和 6-5 一起測）
 
 ### 6-5. Chinese Remainder Theorem
 
 - 簡略概要：合併兩個同餘式（模數不需互質）
-- 測試狀態：本地對拍；Library Checker `frequency_table_of_tree_distance`（透過 4-1）
+- 測試狀態：本地對拍
 - 備註：`p.first * (x2 - x1) * m1` 可能溢位，大約要 m1 · m2² < 9e18
 
 ### 6-6. PiCount
@@ -280,7 +286,7 @@
 ### 6-9. Floor Sum
 
 - 簡略概要：Σ floor((ai + b) / m)，a、b 可為負
-- 測試狀態：本地對拍；Library Checker `sum_of_floor_of_linear`；AtCoder ABC372 G（`verify/external/`，範例和本地暴力對拍通過，尚未上傳評測）
+- 測試狀態：本地對拍；Library Checker `sum_of_floor_of_linear`；AtCoder ABC372 G AC（`verify/external/abc372g.cpp`）
 
 ### 6-10. Quadratic Residue
 
@@ -349,7 +355,8 @@
 ### 7-2. Arbitrary Mod Convolution
 
 - 簡略概要：任意模數卷積（三模 NTT + Garner）
-- 測試狀態：本地對拍；Library Checker `convolution_mod_1000000007`、`frequency_table_of_tree_distance`
+- 測試狀態：本地對拍（含 m = 0 精確值，係數到 9.2e22）；Library Checker `convolution_mod_1000000007`、`frequency_table_of_tree_distance`
+- 備註：2026-12-11 改成回傳 `vec<u128>` 精確值（係數 < 7.8e25 時），m > 0 才取模；需要大數精確卷積時不用再做兩個模數 + CRT（6 次 NTT 乘法 -> 3 次）
 
 ### 7-3. Multipoint Evaluation / Interpolation
 
@@ -369,7 +376,7 @@
 ### 7-6. Power Projection / Composition / Inverse
 
 - 簡略概要：Power projection、多項式複合、複合逆
-- 測試狀態：本地對拍；Library Checker `composition_of_formal_power_series`、`compositional_inverse_of_formal_power_series`
+- 測試狀態：本地對拍；Library Checker `composition_of_formal_power_series(_large)`、`compositional_inverse_of_formal_power_series(_large)`（large：N ≤ 131072，0.7s / 10s）
 
 ### 7-7. Fast Fourier Transform
 
@@ -446,7 +453,7 @@
 ### 8-11. Half Plane Intersection
 
 - 簡略概要：半平面交
-- 測試狀態：本地對拍；AtCoder ABC372 G（`verify/external/`，範例和本地暴力對拍通過，尚未上傳評測）
+- 測試狀態：本地對拍；AtCoder ABC372 G AC（`verify/external/abc372g.cpp`）
 - 備註：只能用整數座標（`isin` 會把面積 cast 成 i128，P<double> 會截掉小數），座標要在約 1e9 內；Ax + By <= C 這種線要先把 C 收緊到 gcd(A, B) 的倍數再用 extgcd 找整數點
 
 ### 8-12. Minimum Enclosing Circle
@@ -544,7 +551,7 @@
 ### 9-5. LARSCH
 
 - 簡略概要：Monge 權重的 1D/1D DP 最佳化，O(n log n)
-- 測試狀態：本地對拍；AtCoder ABC355 G（`verify/external/`，範例和本地暴力對拍通過，尚未上傳評測）（Aliens trick + LARSCH）
+- 測試狀態：本地對拍；AtCoder ABC355 G AC（`verify/external/abc355g.cpp`）（Aliens trick + LARSCH）
 
 ### 9-6. Slope Trick
 
