@@ -20,5 +20,3 @@ sed -e 's|void down() {} // lazy tag placeholder|TREAP_NODE|' \
     -e 's|// operate|TREAP_OP;|' $C/DataStructure/Treap.cpp > build/Treap_hook.cpp
 # Fwt: skeleton; "// do something" becomes FWT_OP (x = a[j ^ 1 << i], y = a[j]); subs_conv stub dropped
 sed 's|// do something|FWT_OP;|' $C/Polynomial/Fwt.cpp | awk '/^vec<int> subs_conv/ { exit } 1' > build/Fwt_hook.cpp
-# BitsetLCS: struct Bits (up to "};") and the main-body snippet after it
-awk '{ print > (s ? "build/BitsetLCS_body.cpp" : "build/BitsetLCS_bits.cpp") } /^};$/ { s = 1 }' $C/Else/BitsetLCS.cpp

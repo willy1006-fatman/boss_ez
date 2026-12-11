@@ -1,6 +1,6 @@
 #include "../common.h"
-#include "../build/BitsetLCS_bits.cpp"
-// printed file split by stress/gen.sh: Bits at top level, the snippet pasted into a function (cin / cout shadowed) vs O(nm) DP
+#include "bitset_bits.h"
+// Bits from bitset_bits.h; the printed snippet pasted into a function (cin / cout shadowed) vs O(nm) DP
 int bitset_lcs(const vec<int> &A, const vec<int> &B, int sigma) {
   stringstream in; ostringstream out;
   in << size(A) << ' ' << size(B) << '\n';
@@ -8,7 +8,7 @@ int bitset_lcs(const vec<int> &A, const vec<int> &B, int sigma) {
   for (int x : B) in << x << ' ';
   int N = size(A) + 1; vec<Bits> p(sigma, Bits(N)); Bits f(N), g(N);
   int n, m; auto &cin = in; auto &cout = out;
-#include "../build/BitsetLCS_body.cpp"
+#include "../../codebook/Else/BitsetLCS.cpp"
   return stoi(out.str());
 }
 int dp_lcs(const vec<int> &A, const vec<int> &B) {

@@ -602,9 +602,9 @@
 
 ### 9-13. Bitset LCS
 
-- 簡略概要：bitset 加速的 LCS，$O(nm / w)$；附 19 行的 minimal bitset `Bits`（`std::bitset` 沒有 `-`；`shl()` 是左移一格）
-- 測試狀態：本地對拍（`stress/gen.sh` 把檔案拆成 Bits 和主程式片段，片段原封不動 include 進函式，對 $O(nm)$ DP；Bits 的 - / shl / | ^ & / count 另外對 3 個 word 的參考實作測）
-- 備註：$n = m = 10^5$、字元集 26 跑約 0.4s；減法每格用 u128 算借位（`c = d >> 127`），不用特判 b 全 1 又有借位進來
+- 簡略概要：bitset 加速的 LCS，$O(nm / w)$；只有主程式片段，第一行註解列出 bitset 要支援的操作（set、`|=`、`^=`、`&=`、`-`、`shl`（左移一格）、`count`），`std::bitset` 沒有 `-` 和 `shl`，場上要自己寫
+- 測試狀態：本地對拍（`stress/Else/bitset_bits.h` 是測試用的 19 行 Bits，片段原封不動 include 進函式，對 $O(nm)$ DP；Bits 的 `-` / `shl` / `|` `^` `&` / `count` 另外對 3 個 word 的參考實作測）
+- 備註：$n = m = 10^5$、字元集 26 跑約 0.4s；自己寫減法時借位要處理「這格全 1 又有借位進來」，用 `u128 d = u128(x) - y - c; c = d >> 127` 最省事
 
 ### 9-14. Binary Search On Fraction
 
