@@ -186,12 +186,6 @@
 - 測試狀態：本地對拍；Library Checker `frequency_table_of_tree_distance`（0.34s，重心分解 + MulAnyMod 版 1.72s）
 - 備註：太長（約一欄半）且 PDF 已滿 25 頁，所以沒放進 content.tex；一般題目用 4-1 重心分解就夠
 
-### 4-x. Chordal Graph Recognition（未收進 PDF，`codebook/Graph/Chordal.cpp`）
-
-- 簡略概要：MCS + 驗證，判斷弦圖，是的話回傳 perfect elimination ordering，不是的話回傳 $\{v, p, w\}$（$p, w$ 是 $v$ 後面的鄰居且不相鄰），$O((n + m) \log n)$，29 行（含 4 行註解）；induced cycle 的找法寫在註解：在 $G - (N[v] \setminus \{p, w\})$ 上 BFS $p \to w$ 的最短路，$v, w, \dots, p$ 就是長度 $\ge 4$ 的 induced cycle
-- 測試狀態：本地對拍（照註解在 `stress/Graph/chordal_cycle.h` 補找環，直接驗證輸出：PEO 性質 / 環長 $\ge 4$、相鄰有邊、沒有弦；YES/NO 對貪心刪 simplicial 點的暴力；區間圖、k-tree、隨機圖、長環）；Library Checker `chordal_graph_recognition`（0.21s / 5s）
-- 備註：MCS（lazy bucket，過期的項目只會是已拜訪的點，所以只要檢查 `pos[v] >= 0`）倒過來就是 PEO 候選；驗證時每個 $v$ 只要檢查「比 $v$ 晚、位置最小的鄰居 $p$」和其他比 $v$ 晚的鄰居都相鄰（從後往前歸納）。最短路沒有弦、內部點不和 $v$ 相鄰、$p, w$ 不相鄰，所以是 induced cycle；路徑一定存在來自 MCS 的性質（Tarjan–Yannakakis），沒有自己證，對拍和 Library Checker 都沒遇過找不到。拿到 PEO 後：最大 clique $= \max_v (1 + |N^+(v)|)$、照 MCS 順序貪心著色是最佳、照 PEO 順序貪心取點是最大獨立集
-
 ## 5. String
 
 ### 5-1. Aho-Corasick Automaton
@@ -625,9 +619,16 @@
 
 - 簡略概要：Python 的 Decimal、Fraction、set / dict、random 等常用語法
 - 測試狀態：沒什麼好測的
+- 備註：為了放 9-19，14 行精簡成 11 行（短的合併成一行，拿掉 `if not (a, b) in S:` 和 `for (a, b) in D.items():`）
 
 ### 9-18. Heap Meld
 
 - 簡略概要：合併兩個 binary heap（`vector` + `push_heap` / `pop_heap`），大小 $A \le B$ 時 $O(A(\log B - \log A + 1))$，所以任意合併順序總共 $O(n \log n)$（啟發式合併 push 是 $O(n \log^2 n)$）；出處 https://yosupo.hatenablog.com/entry/2023/11/30/013808
 - 測試狀態：本地對拍（隨機合併森林對 multiset、和 std heap 函式混用；計比較次數：平衡合併 $27n$、單點併入大 heap $30n$，$n = 2^{18}$ / $2^{16}$）
 - 備註：小 heap 接在大 heap 尾端（一定都是葉子），再由下往上一層一層對祖先區間做 down_heap
+
+### 9-19. Chordal Graph
+
+- 簡略概要：MCS + 驗證，判斷弦圖，是的話回傳 perfect elimination ordering，不是的話回傳 $\{v, p, w\}$（$p, w$ 是 $v$ 後面的鄰居且不相鄰），$O((n + m) \log n)$，20 行；induced cycle 的找法寫在註解：在 $G - (N[v] \setminus \{p, w\})$ 上 BFS $p \to w$ 的最短路，$v, w, \dots, p$ 就是長度 $\ge 4$ 的 induced cycle
+- 測試狀態：本地對拍（照註解在 `stress/Graph/chordal_cycle.h` 補找環，直接驗證輸出：PEO 性質 / 環長 $\ge 4$、相鄰有邊、沒有弦；YES/NO 對貪心刪 simplicial 點的暴力；區間圖、k-tree、隨機圖、長環）；Library Checker `chordal_graph_recognition`（0.14s / 5s）
+- 備註：本來應該放在 Graph，但放進去後面每頁都會移，所以放在 Else 最後面（只動第 1、25 頁）。MCS 用 lazy bucket：拜訪時不 pop，之後當成過期項目跳過；`par[u]` 在 MCS 時記「最後一個拜訪到的鄰居」，就是比 $u$ 晚、位置最小的鄰居 $p$。驗證時每個 $v$ 只要檢查 $p$ 和其他比 $v$ 晚的鄰居都相鄰（從後往前歸納）。最短路沒有弦、內部點不和 $v$ 相鄰、$p, w$ 不相鄰，所以是 induced cycle；路徑一定存在來自 MCS 的性質（Tarjan–Yannakakis），沒有自己證，對拍和 Library Checker 都沒遇過找不到。拿到 PEO 後：最大 clique $= \max_v (1 + |N^+(v)|)$、照 MCS 順序貪心著色是最佳、照 PEO 順序貪心取點是最大獨立集
