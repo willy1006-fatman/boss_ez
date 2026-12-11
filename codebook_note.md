@@ -2,7 +2,7 @@
 
 - 編號對應 codebook PDF 的章節編號
 - 「本地對拍」指 repo 裡的 `stress/<分類>/<模版>.cpp`：直接 include 目前的模版，和暴力解大量隨機比對；`stress/run.sh` 全部跑一次（預設開 ASan / UBSan，`FAST=1` 關掉）。每個測試都做過 mutation test（故意改壞模版，確認測試會失敗）
-- 「Library Checker」指 `verify/` 用本地架的 Library Checker 測資跑（`verify/run.sh`），共 75 個測試，全部 AC；附連結的是另外在 judge.yosupo.jp 上交過的
+- 「Library Checker」指 `verify/` 用本地架的 Library Checker 測資跑（`verify/run.sh`），共 76 個測試，全部 AC；附連結的是另外在 judge.yosupo.jp 上交過的
 - 其他 OJ 的題目放在 `verify/external/`：`check.py` 和暴力解對拍，`bundle.sh` 把 include 展開成單一檔案方便上傳
 - 測試狀態更新於 2026-12-11
 
@@ -60,7 +60,7 @@
 
 ### 2-6. Fast Set
 
-- 簡略概要：64 叉 bitset 樹，O(log_64 n) 的 insert / erase / next / prev
+- 簡略概要：64 叉 bitset 樹，$O(\log_{64} n)$ 的 insert / erase / next / prev
 - 測試狀態：本地對拍；Library Checker `predecessor_problem`；https://judge.yosupo.jp/submission/422278
 
 ## 3. Flow / Matching
@@ -182,7 +182,7 @@
 
 ### 4-x. Tree Distance Frequency（未收進 PDF，`codebook/Graph/TreeDistFreq.cpp`）
 
-- 簡略概要：樹上每個距離的點對數，長鏈剖分 + 卷積 + Fenwick 修正項，O(n log n)，75 行；需要自己提供精確的 `conv`（例如 7-2 MulAnyMod）
+- 簡略概要：樹上每個距離的點對數，長鏈剖分 + 卷積 + Fenwick 修正項，$O(n \log n)$，75 行；需要自己提供精確的 `conv`（例如 7-2 MulAnyMod）
 - 測試狀態：本地對拍；Library Checker `frequency_table_of_tree_distance`（0.34s，重心分解 + MulAnyMod 版 1.72s）
 - 備註：太長（約一欄半）且 PDF 已滿 25 頁，所以沒放進 content.tex；一般題目用 4-1 重心分解就夠
 
@@ -210,7 +210,7 @@
 
 ### 5-5. Suffix Array
 
-- 簡略概要：SA-IS，O(n)
+- 簡略概要：SA-IS，$O(n)$
 - 測試狀態：本地對拍；Library Checker `suffixarray`、`number_of_substrings`、`longest_common_substring`
 
 ### 5-6. Suffix Automaton
@@ -236,7 +236,7 @@
 
 ### 5-10. Main Lorentz
 
-- 簡略概要：找出所有 tandem repeat（平方串），O(n log n) 組
+- 簡略概要：找出所有 tandem repeat（平方串），$O(n \log n)$ 組
 - 測試狀態：本地對拍；Library Checker `runenumerate`
 - 備註：需要先 include 5-3 Z Algorithm
 
@@ -256,7 +256,7 @@
 
 - 簡略概要：高斯整數運算、gcd，以及把質數 p ≡ 1 (mod 4) 拆成兩平方和
 - 測試狀態：本地對拍；Library Checker `gcd_of_gaussian_integers`、`two_square_sum`
-- 備註：`norm_eq` 需要 n >= 1（n = 0 自己特判）
+- 備註：`norm_eq` 需要 $n \ge 1$（$n = 0$ 自己特判）
 
 ### 6-4. Ext GCD
 
@@ -267,11 +267,11 @@
 
 - 簡略概要：合併兩個同餘式（模數不需互質）
 - 測試狀態：本地對拍
-- 備註：`p.first * (x2 - x1) * m1` 可能溢位，大約要 m1 · m2² < 9e18
+- 備註：`p.first * (x2 - x1) * m1` 可能溢位，大約要 $m_1 m_2^2 < 9 \times 10^{18}$
 
 ### 6-6. PiCount
 
-- 簡略概要：質數計數 $π(n)$，$O(n^{3/4} / \log n)$
+- 簡略概要：質數計數 $\pi (n)$，$O(n^{3/4} / \log n)$
 - 測試狀態：本地對拍；Library Checker `counting_primes`；https://judge.yosupo.jp/submission/422180
 
 ### 6-7. Linear Function Mod Min
@@ -355,8 +355,8 @@
 ### 7-2. Arbitrary Mod Convolution
 
 - 簡略概要：任意模數卷積（三模 NTT + Garner）
-- 測試狀態：本地對拍（含 m = 0 精確值，係數到 9.2e22）；Library Checker `convolution_mod_1000000007`、`frequency_table_of_tree_distance`
-- 備註：2026-12-11 改成回傳 `vec<u128>` 精確值（係數 < 7.8e25 時），m > 0 才取模；需要大數精確卷積時不用再做兩個模數 + CRT（6 次 NTT 乘法 -> 3 次）
+- 測試狀態：本地對拍（含 $m = 0$ 精確值，係數到 $9.2 \times 10^{22}$）；Library Checker `convolution_mod_1000000007`、`frequency_table_of_tree_distance`
+- 備註：2026-12-11 改成回傳 `vec<u128>` 精確值（係數 $< 7.8 \times 10^{25}$ 時），$m > 0$ 才取模；需要大數精確卷積時不用再做兩個模數 + CRT（6 次 NTT 乘法 $\to$ 3 次）
 
 ### 7-3. Multipoint Evaluation / Interpolation
 
@@ -376,11 +376,11 @@
 ### 7-6. Power Projection / Composition / Inverse
 
 - 簡略概要：Power projection、多項式複合、複合逆
-- 測試狀態：本地對拍；Library Checker `composition_of_formal_power_series(_large)`、`compositional_inverse_of_formal_power_series(_large)`（large：N ≤ 131072，0.7s / 10s）
+- 測試狀態：本地對拍；Library Checker `composition_of_formal_power_series(_large)`、`compositional_inverse_of_formal_power_series(_large)`（large：$N \le 131072$，0.7s / 10s）
 
 ### 7-7. Fast Fourier Transform
 
-- 簡略概要：FFT、整數卷積（結果小於約 5e14 時精確）
+- 簡略概要：FFT、整數卷積（結果小於約 $5 \times 10^{14}$ 時精確）
 - 測試狀態：本地對拍
 
 ### 7-8. Primes
@@ -392,7 +392,13 @@
 
 - 簡略概要：and / or / xor 卷積
 - 測試狀態：本地對拍（`stress/gen.sh` 把 `// do something` 換成 `FWT_OP`，照註解補 and / or / xor，用模版的 x, y 寫回；subs_conv 照註解用 or 版 + popcount 分層寫）；Library Checker `bitwise_and_convolution`、`bitwise_xor_convolution`、`subset_convolution`（1.93s / 10s）
-- 備註：測試用的補法在 `stress/Polynomial/fwt_op.h`
+- 備註：測試用的補法在 `stress/Polynomial/fwt_op.h`；照骨架寫 subset convolution 在 $N = 20$ 約 1.7s，or 變換不用 `%`（加完減一次 $P$）、點乘只算 $k, l \le \operatorname{popcount}(i)$ 可到約 1s；要更快用 7-x
+
+### 7-x. Subset Convolution（未收進 PDF，`codebook/Polynomial/SubsetConv.cpp`）
+
+- 簡略概要：$c_i = \sum_{j \mid k = i,\ j \,\&\, k = 0} a_j b_k \bmod 998244353$，$O(n^2 2^n)$，39 行；同一個 index 的 $n + 1$ 層存在一起（`array<U, 21>`，$n \le 20$）
+- 測試狀態：本地對拍（$n \le 10$ 對 $O(4^n)$ 暴力，含全部 $P - 1$）；Library Checker `subset_convolution`（$N = 20$ 卷積本身 0.37s，含 I/O 0.56s / 10s）
+- 備註：三個加速：(1) 層放內層，zeta 的最內圈是連續的加法，用 `min(t, t - P)` 取代 `%`；(2) zeta 寫成遞迴（先做小區塊，cache 友善，一次 zeta 0.12s $\to$ 0.07s）；(3) Möbius 在 rank $s$ 的 $i$ 只會讀到 $j \subseteq i$，所以 $h_s[j]$ 只需要 $s \ge \operatorname{popcount}(j)$，配合 $k, s - k \le p$ 只算 $s \in [p, \min(n, 2p)]$。點乘累加用 $16P^2$ 當減法門檻，21 項不會溢位
 
 ## 8. Geometry
 
@@ -442,26 +448,26 @@
 ### 8-9. Minkowski Sum
 
 - 簡略概要：凸多邊形 Minkowski 和，線性時間
-- 測試狀態：本地對拍；Library Checker `min_plus_convolution_convex_convex`（凸序列 a 當成 (i, a_i) 加上方兩點 (n-1, H), (0, H) 的凸多邊形，和的下鏈就是 c；n = m = 1 時和是垂直線段，要另外取頂點）
+- 測試狀態：本地對拍；Library Checker `min_plus_convolution_convex_convex`（凸序列 $a$ 當成 $(i, a_i)$ 加上方兩點 $(n-1, H), (0, H)$ 的凸多邊形，和的下鏈就是 $c$；$n = m = 1$ 時和是垂直線段，要另外取頂點）
 - 備註：輸入不能是單點
 
 ### 8-10. Rotating SweepLine
 
-- 簡略概要：旋轉掃描線。`rotating_events` 建好並排序 O(n²) 個事件（可重複使用），`rotating_sweepline` 依序交換相鄰的 u, v 並呼叫 callback；共線點靠投影 tie-break 拆成相鄰交換
+- 簡略概要：旋轉掃描線。`rotating_events` 建好並排序 $O(n^2)$ 個事件（可重複使用），`rotating_sweepline` 依序交換相鄰的 u, v 並呼叫 callback；共線點靠投影 tie-break 拆成相鄰交換
 - 測試狀態：本地對拍；TIOJ 2386 AC（`verify/external/tioj2386.cpp`，最慢 0.35s / 3s；純二分搜版最慢接近 3s，改成抽樣框區間 + 掃一次）
-- 備註：2026-12-11 改寫成事件 / 掃描分開、callback 傳入（舊版每次呼叫都重排事件、每組事件配置 vector，二分搜套掃描線在 n = 800 要 3.6s）；點不能重複
+- 備註：2026-12-11 改寫成事件 / 掃描分開、callback 傳入（舊版每次呼叫都重排事件、每組事件配置 vector，二分搜套掃描線在 $n = 800$ 要 3.6s）；點不能重複
 
 ### 8-11. Half Plane Intersection
 
 - 簡略概要：半平面交
 - 測試狀態：本地對拍；AtCoder ABC372 G AC（`verify/external/abc372g.cpp`）
-- 備註：只能用整數座標（`isin` 會把面積 cast 成 i128，P<double> 會截掉小數），座標要在約 1e9 內；Ax + By <= C 這種線要先把 C 收緊到 gcd(A, B) 的倍數再用 extgcd 找整數點
+- 備註：只能用整數座標（`isin` 會把面積 cast 成 i128，P<double> 會截掉小數），座標要在約 $10^9$ 內；$Ax + By \le C$ 這種線要先把 $C$ 收緊到 $\gcd(A, B)$ 的倍數再用 extgcd 找整數點
 
 ### 8-12. Minimum Enclosing Circle
 
 - 簡略概要：最小覆蓋圓（隨機增量法）
 - 測試狀態：本地對拍；Library Checker `minimum_enclosing_circle`（模版求圓，再用 i128 精確判斷哪些點在圓周上）
-- 備註：原本沒有 eps，重複點或共圓點會算出 NaN 或錯的圓，已在 cc5485f 改成 `abs2(...) <= r * E`（E = 1 + eps）；要精確判斷「在圓上」不能只靠 double
+- 備註：原本沒有 eps，重複點或共圓點會算出 NaN 或錯的圓，已在 cc5485f 改成 `abs2(...) <= r * E`（$E = 1 + \varepsilon$）；要精確判斷「在圓上」不能只靠 double
 
 ### 8-13. Point Inside Triangle
 
@@ -617,5 +623,5 @@
 ### 9-18. Heap Meld
 
 - 簡略概要：合併兩個 binary heap（`vector` + `push_heap` / `pop_heap`），大小 $A \le B$ 時 $O(A(\log B - \log A + 1))$，所以任意合併順序總共 $O(n \log n)$（啟發式合併 push 是 $O(n \log^2 n)$）；出處 https://yosupo.hatenablog.com/entry/2023/11/30/013808
-- 測試狀態：本地對拍（隨機合併森林對 multiset、和 std heap 函式混用；計比較次數：平衡合併 27n、單點併入大 heap 30n，$n = 2^{18}$ / $2^{16}$）
+- 測試狀態：本地對拍（隨機合併森林對 multiset、和 std heap 函式混用；計比較次數：平衡合併 $27n$、單點併入大 heap $30n$，$n = 2^{18}$ / $2^{16}$）
 - 備註：小 heap 接在大 heap 尾端（一定都是葉子），再由下往上一層一層對祖先區間做 down_heap
