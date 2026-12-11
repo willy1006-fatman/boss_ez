@@ -8,6 +8,7 @@ LCP=${LCP:-$(realpath ../../../library-checker-problems)}
 PY=$LCP/.venv/bin/python; [ -x "$PY" ] || PY=python3
 ulimit -s unlimited
 mkdir -p build
+../stress/gen.sh  # Poly_full.cpp for the polynomial tests
 fail=0
 for t in "${@:-*.test.cpp}"; do
   for f in $t; do
@@ -19,7 +20,7 @@ for t in "${@:-*.test.cpp}"; do
     fi
     bin=build/${f%.test.cpp}
     g++ -std=c++20 -O2 -o "$bin" "$f" || { echo "CE  $f"; fail=1; continue; }
-    tl=$(sed -n 's/^timelimit *= *//p' "$dir/info.toml")
+    tl=$(sed -n 's/^timelimit *= *//p' "$dir/info.toml" | tr -d '\r')
     ok=0 all=0 worst=0
     for in in "$dir"/in/*.in; do
       c=$(basename "$in" .in); all=$((all + 1))
