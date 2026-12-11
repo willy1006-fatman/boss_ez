@@ -590,8 +590,9 @@
 
 ### 9-13. Bitset LCS
 
-- 簡略概要：bitset 加速的 LCS，O(nm / w)
-- 測試狀態：只是片段，沒有測
+- 簡略概要：bitset 加速的 LCS，O(nm / w)；附 19 行的 minimal bitset `Bits`（`std::bitset` 沒有 `-` 和 `shiftLeftByOne`）
+- 測試狀態：本地對拍（`stress/gen.sh` 把檔案拆成 Bits 和主程式片段，片段原封不動 include 進函式，對 O(nm) DP；Bits 的 - / shift / | ^ & / count 另外對 3 個 word 的參考實作測）
+- 備註：n = m = 1e5、字元集 26 跑約 0.4s；減法每格用 u128 算借位（`c = d >> 127`），不用特判 b 全 1 又有借位進來
 
 ### 9-14. Binary Search On Fraction
 
