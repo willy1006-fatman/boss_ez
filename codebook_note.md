@@ -54,13 +54,13 @@
 
 ### 2-5. Treap
 
-- 簡略概要：Treap（insert / erase / kth / split）；merge 依 size 隨機選根，可改成持久化或做複製貼上
+- 簡略概要：Treap（insert / erase / kth / split）；可改成持久化或做複製貼上，但要讓 merge 依 size 隨機選根
 - 測試狀態：本地對拍；Library Checker `associative_array`、`ordered_set`、`range_reverse_range_sum`
 - 備註：range reverse 是把 lazy tag placeholder 和 `// operate` 填上 rev / sum，寫法見 `verify/range_reverse_range_sum.test.cpp`
 
 ### 2-6. Fast Set
 
-- 簡略概要：64 叉 bitset 樹，$O(\log_{64} n)$ 的 insert / erase / next / prev
+- 簡略概要：64 元 bitset 樹，$O(\log_{64} n)$ 的 insert / erase / next / prev
 - 測試狀態：本地對拍；Library Checker `predecessor_problem`；https://judge.yosupo.jp/submission/422278
 
 ## 3. Flow / Matching
@@ -150,7 +150,7 @@
 
 ### 4-7. Directed MST
 
-- 簡略概要：最小樹形圖，回傳選到的邊
+- 簡略概要：最小樹形圖，回傳選到的邊，$O(m (\log m)^2)$
 - 測試狀態：本地對拍；Library Checker `directedmst`；https://judge.yosupo.jp/submission/422165
 - 備註：binary heap 很快
 
@@ -254,7 +254,7 @@
 
 ### 6-3. Gaussian Integer
 
-- 簡略概要：高斯整數運算、gcd，以及把質數 p ≡ 1 (mod 4) 拆成兩平方和
+- 簡略概要：高斯整數運算、gcd，以及把質數 $p \equiv 1 \pmod 4$ 拆成兩平方和
 - 測試狀態：本地對拍；Library Checker `gcd_of_gaussian_integers`、`two_square_sum`
 - 備註：`norm_eq` 需要 $n \ge 1$（$n = 0$ 自己特判）
 

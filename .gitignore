@@ -336,3 +336,9 @@ tags
 [._]*.un~
 
 # End of https://www.toptal.com/developers/gitignore/api/latex,vim
+
+### Local outputs (not tracked) ###
+codebook/codebook.pdf
+codebook/reprint_*.pdf
+codebook_note.pdf
+scripts/note_pdf.sh
