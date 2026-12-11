@@ -497,7 +497,7 @@
 
 ### 8-19. Delaunay Triangulation
 
-- 簡略概要：Delaunay 三角剖分，O(n log n)（KACTL）
+- 簡略概要：Delaunay 三角剖分，$O(n \log n)$（KACTL）
 - 測試狀態：本地對拍
 
 ### 8-20. Triangulation Vonoroi
@@ -540,7 +540,7 @@
 
 ### 9-3. Monotone Minima / SMAWK
 
-- 簡略概要：單調矩陣每列最小值位置，分治 O((n + m) log n) 版與 SMAWK O(n + m) 版
+- 簡略概要：單調矩陣每列最小值位置，分治 $O((n + m) \log n)$ 版與 SMAWK $O(n + m)$ 版
 - 測試狀態：本地對拍；Library Checker `min_plus_convolution_convex_arbitrary`（透過 9-4）
 
 ### 9-4. Min Plus Convolution
@@ -550,7 +550,7 @@
 
 ### 9-5. LARSCH
 
-- 簡略概要：Monge 權重的 1D/1D DP 最佳化，O(n log n)
+- 簡略概要：Monge 權重的 1D/1D DP 最佳化，$O(n \log n)$，來源：https://noshi91.hatenablog.com/entry/2023/02/18/005856
 - 測試狀態：本地對拍；AtCoder ABC355 G AC（`verify/external/abc355g.cpp`）（Aliens trick + LARSCH）
 
 ### 9-6. Slope Trick
@@ -590,9 +590,9 @@
 
 ### 9-13. Bitset LCS
 
-- 簡略概要：bitset 加速的 LCS，O(nm / w)；附 19 行的 minimal bitset `Bits`（`std::bitset` 沒有 `-` 和 `shiftLeftByOne`）
-- 測試狀態：本地對拍（`stress/gen.sh` 把檔案拆成 Bits 和主程式片段，片段原封不動 include 進函式，對 O(nm) DP；Bits 的 - / shift / | ^ & / count 另外對 3 個 word 的參考實作測）
-- 備註：n = m = 1e5、字元集 26 跑約 0.4s；減法每格用 u128 算借位（`c = d >> 127`），不用特判 b 全 1 又有借位進來
+- 簡略概要：bitset 加速的 LCS，$O(nm / w)$；附 19 行的 minimal bitset `Bits`（`std::bitset` 沒有 `-`；`shl()` 是左移一格）
+- 測試狀態：本地對拍（`stress/gen.sh` 把檔案拆成 Bits 和主程式片段，片段原封不動 include 進函式，對 $O(nm)$ DP；Bits 的 - / shl / | ^ & / count 另外對 3 個 word 的參考實作測）
+- 備註：$n = m = 10^5$、字元集 26 跑約 0.4s；減法每格用 u128 算借位（`c = d >> 127`），不用特判 b 全 1 又有借位進來
 
 ### 9-14. Binary Search On Fraction
 

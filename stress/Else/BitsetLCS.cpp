@@ -33,7 +33,7 @@ int main() {
     for (int i = 0; i < 3; i++) { u128 r = u128(x.a[i]) - y.a[i] - c; d[i] = u64(r); c = u64(r >> 64) & 1; }
     for (int i = 0; i < 3; i++) sh[i] = x.a[i] << 1 | (i ? x.a[i - 1] >> 63 : 0);
     CHECK((x - y).a == d, << "t=" << t);
-    Bits z = x; z.shiftLeftByOne(); CHECK(z.a == sh);
+    Bits z = x; z.shl(); CHECK(z.a == sh);
     for (int o = 0; o < 3; o++) { z = x; o == 0 ? z |= y : o == 1 ? z ^= y : z &= y;
       for (int i = 0; i < 3; i++) CHECK(z.a[i] == (o == 0 ? x.a[i] | y.a[i] : o == 1 ? x.a[i] ^ y.a[i] : x.a[i] & y.a[i])); }
     CHECK(x.count() == popcount(x.a[0]) + popcount(x.a[1]) + popcount(x.a[2]));

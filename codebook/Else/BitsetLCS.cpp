@@ -1,7 +1,7 @@
 struct Bits { // minimal bitset: Bits f(n + 1), ...
   vec<u64> a; Bits(int n = 0) : a(n / 64 + 1) {}
   void set(int i) { a[i >> 6] |= 1ULL << (i & 63); }
-  void shiftLeftByOne() {
+  void shl() {
     for (int i = size(a) - 1; i >= 0; i--)
       a[i] = a[i] << 1 | (i ? a[i - 1] >> 63 : 0); }
 #define OP(o) Bits &operator o##=(const Bits &b) { \
@@ -22,7 +22,7 @@ for (int i = 1, x; i <= n; i++)
   cin >> x, p[x].set(i);
 for (int i = 1, x; i <= m; i++) {
   cin >> x, (g = f) |= p[x];
-  f.shiftLeftByOne(), f.set(0);
+  f.shl(), f.set(0);
   ((f = g - f) ^= g) &= g;
 }
 cout << f.count() << '\n';
