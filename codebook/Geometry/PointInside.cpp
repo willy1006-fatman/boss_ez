@@ -19,12 +19,12 @@ int point_in_poly(auto &poly, Pt o, int strict) {
   int cnt = 0;
   for (int i = 0; i < ssize(poly); i++) {
     Pt a = poly[i], b = poly[(i + 1) % ssize(poly)];
-    if (btw(o, a, b)) return !strict;
-    cnt ^= ((o.y < a.y) - o.y + b.y)
+    if (btw(a, b, o)) return !strict;
+    cnt ^= ((o.y < a.y) - (o.y < b.y))
         * ori(o, a, b) > 0;
   }
   return cnt ? 1 : -1;
-} // 94b56b
+} // 4d91db
 // q vs circumcircle of tri(p[0], p[1], p[2])
 bool point_in_cc(array<Pt, 3> p, Pt q) {
   i128 det = 0;

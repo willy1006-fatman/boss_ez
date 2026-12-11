@@ -8,17 +8,17 @@ double normalize(double x) {
 template <typename T> struct P {
   T x, y;
   P (T _x = 0, T _y = 0) : x(_x), y(_y) {}
-  P<T> operator + (P<T> o) {
+  P<T> operator + (P<T> o) const {
     return P<T>(x + o.x, y + o.y);}
-  P<T> operator - (P<T> o) {
+  P<T> operator - (P<T> o) const {
     return P<T>(x - o.x, y - o.y);}
-  P<T> operator * (T k) {return P<T>(x * k, y * k);}
-  P<T> operator / (T k) {return P<T>(x / k, y / k);}
-  T operator * (P<T> o) {return x * o.x + y * o.y;}
-  T operator ^ (P<T> o) {return x * o.y - y * o.x;}
+  P<T> operator * (T k) const {return P<T>(x * k, y * k);}
+  P<T> operator / (T k) const {return P<T>(x / k, y / k);}
+  T operator * (P<T> o) const {return x * o.x + y * o.y;}
+  T operator ^ (P<T> o) const {return x * o.y - y * o.x;}
   friend ostream& operator << (ostream &o, P<T> a) {
     return o << "(" << a.x << ", " << a.y << ")"; }
-  bool operator == (P<T> o) {
+  bool operator == (P<T> o) const {
     return sign(x - o.x) == 0 && sign(y - o.y) == 0;}
 };
 using Pt = P<ll>;

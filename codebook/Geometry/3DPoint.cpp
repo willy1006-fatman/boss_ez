@@ -15,7 +15,7 @@ struct Pt {
   Pt operator ^ (const Pt &o) const
   { return {y * o.z - z * o.y, z * o.x - x * o.z,
       x * o.y - y * o.x}; }
-};
+  bool operator == (const Pt &) const = default; };
 double abs2(Pt o) { return o * o; }
 double abs(Pt o) { return sqrt(abs2(o)); }
 Pt cross3(Pt a, Pt b, Pt c)

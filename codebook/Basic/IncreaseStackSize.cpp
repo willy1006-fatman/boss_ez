@@ -7,5 +7,4 @@ int main() {
   pthread_attr_setstacksize(&a, 1 << 29);
   pthread_create(&t, &a, [](void *) -> void * {
     return solve(), nullptr; }, nullptr);
-  pthread_join(t, nullptr);
-}
+  pthread_join(t, nullptr); }
