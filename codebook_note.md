@@ -2,7 +2,7 @@
 
 - 編號對應 codebook PDF 的章節編號
 - 「本地對拍」指 repo 裡的 `stress/<分類>/<模版>.cpp`：直接 include 目前的模版，和暴力解大量隨機比對；`stress/run.sh` 全部跑一次（預設開 ASan / UBSan，`FAST=1` 關掉）。每個測試都做過 mutation test（故意改壞模版，確認測試會失敗）
-- 「Library Checker」指 `verify/` 用本地架的 Library Checker 測資跑（`verify/run.sh`），共 71 個測試，全部 AC；附連結的是另外在 judge.yosupo.jp 上交過的
+- 「Library Checker」指 `verify/` 用本地架的 Library Checker 測資跑（`verify/run.sh`），共 75 個測試，全部 AC；附連結的是另外在 judge.yosupo.jp 上交過的
 - 其他 OJ 的題目放在 `verify/external/`：`check.py` 和暴力解對拍，`bundle.sh` 把 include 展開成單一檔案方便上傳
 - 測試狀態更新於 2026-12-11
 
@@ -22,6 +22,7 @@
 
 - 簡略概要：GCC 最佳化與 target pragma
 - 測試狀態：沒什麼好測的
+- 備註：`#pragma target` 前記得先 `#include <bits/allocator.h>`
 
 ### 1-4. Divide
 
@@ -73,20 +74,21 @@
 
 - 簡略概要：最小費用最大流（不能有負環）
 - 測試狀態：本地對拍；Library Checker `assignment`（最慢 4.60s / 5s）
+- 備註：稠密圖換成 $O(n^2)$ Dijkstra
 
 ### 3-3. Kuhn Munkres
 
-- 簡略概要：二分圖最大權匹配，O(n²m)
+- 簡略概要：二分圖最大權匹配，$O(n^2m)$
 - 測試狀態：本地對拍；Library Checker `assignment`
 
 ### 3-4. Hopcroft Karp
 
-- 簡略概要：二分圖最大匹配
+- 簡略概要：二分圖最大匹配，$O(m \sqrt n)$
 - 測試狀態：本地對拍；Library Checker `bipartitematching`；https://judge.yosupo.jp/submission/423037
 
 ### 3-5. SW Min Cut
 
-- 簡略概要：Stoer–Wagner 全域最小割，O(n³)
+- 簡略概要：Stoer–Wagner 全域最小割，$O(n^3)$
 - 測試狀態：本地對拍（Library Checker 沒有對應題）
 
 ### 3-6. Gomory Hu Tree
@@ -103,7 +105,6 @@
 
 - 簡略概要：最小費用循環流
 - 測試狀態：本地對拍；Library Checker `min_cost_b_flow`（下界轉供需、T -> S 負大成本邊；對偶解用殘量圖 Bellman-Ford）
-- 備註：抄自 8BQube
 
 ### 3-9. Weighted Blossom
 
@@ -151,10 +152,11 @@
 
 - 簡略概要：最小樹形圖，回傳選到的邊
 - 測試狀態：本地對拍；Library Checker `directedmst`；https://judge.yosupo.jp/submission/422165
+- 備註：binary heap 很快
 
 ### 4-8. K Shortest Walk
 
-- 簡略概要：Eppstein 演算法，s→t 前 k 短 walk 長度，O((m + k) log)
+- 簡略概要：Eppstein 演算法，s→t 前 k 短 walk 長度，$O((m + k) \log)$
 - 測試狀態：本地對拍；Library Checker `k_shortest_walk`
 
 ### 4-9. Dominator Tree
@@ -164,12 +166,12 @@
 
 ### 4-10. Bipartite Edge Coloring
 
-- 簡略概要：二分圖邊著色，用 Δ 種顏色（可有重邊）
+- 簡略概要：二分圖邊著色，用 $\Delta$ 種顏色（可有重邊）
 - 測試狀態：本地對拍；Library Checker `bipartite_edge_coloring`
 
 ### 4-11. Edge Coloring
 
-- 簡略概要：Vizing 定理，一般簡單圖用 Δ+1 種顏色邊著色，O(nm)
+- 簡略概要：Vizing 定理，一般簡單圖用 $\Delta+1$ 種顏色邊著色，$O(nm)$
 - 測試狀態：本地對拍
 
 ### 4-12. Maximum Clique
@@ -183,6 +185,7 @@
 - 簡略概要：樹上每個距離的點對數，長鏈剖分 + 卷積 + Fenwick 修正項，O(n log n)，75 行；需要自己提供精確的 `conv`（例如 7-2 MulAnyMod）
 - 測試狀態：本地對拍；Library Checker `frequency_table_of_tree_distance`（0.34s，重心分解 + MulAnyMod 版 1.72s）
 - 備註：太長（約一欄半）且 PDF 已滿 25 頁，所以沒放進 content.tex；一般題目用 4-1 重心分解就夠
+
 ## 5. String
 
 ### 5-1. Aho-Corasick Automaton
@@ -207,9 +210,8 @@
 
 ### 5-5. Suffix Array
 
-- 簡略概要：SA-IS 後綴數組，O(n)
+- 簡略概要：SA-IS，O(n)
 - 測試狀態：本地對拍；Library Checker `suffixarray`、`number_of_substrings`、`longest_common_substring`
-- 備註：抄自 ckiseki
 
 ### 5-6. Suffix Automaton
 
@@ -231,7 +233,6 @@
 
 - 簡略概要：Duval 演算法，Lyndon 分解
 - 測試狀態：本地對拍；Library Checker `lyndon_factorization`
-- 備註：抄自 ckiseki
 
 ### 5-10. Main Lorentz
 
@@ -270,12 +271,12 @@
 
 ### 6-6. PiCount
 
-- 簡略概要：質數計數 π(n)，O(n^(3/4) / log n)
+- 簡略概要：質數計數 $π(n)$，$O(n^{3/4} / \log n)$
 - 測試狀態：本地對拍；Library Checker `counting_primes`；https://judge.yosupo.jp/submission/422180
 
 ### 6-7. Linear Function Mod Min
 
-- 簡略概要：f(x) = (ax + b) mod m 的前綴最小值更新位置
+- 簡略概要：$f(x) = (ax + b) \text{ mod } m$ 的前綴最小值更新位置
 - 測試狀態：本地對拍；Library Checker `min_of_mod_of_linear`
 
 ### 6-8. Gauss Elimination / Determinant
@@ -285,7 +286,7 @@
 
 ### 6-9. Floor Sum
 
-- 簡略概要：Σ floor((ai + b) / m)，a、b 可為負
+- 簡略概要：$\sum \lfloor (ai+b)/m \rfloor$，$a$、$b$ 可為負
 - 測試狀態：本地對拍；Library Checker `sum_of_floor_of_linear`；AtCoder ABC372 G AC（`verify/external/abc372g.cpp`）
 
 ### 6-10. Quadratic Residue
@@ -295,14 +296,13 @@
 
 ### 6-11. Discrete Log
 
-- 簡略概要：BSGS，求最小 x 使 a^x ≡ b (mod m)，m 不需是質數
+- 簡略概要：BSGS，求最小 $x$ 使 $a^x ≡ b \pmod m$，$m$ 不需是質數
 - 測試狀態：本地對拍；Library Checker `discrete_logarithm_mod`
 
 ### 6-12. Factorial without Prime Factor
 
-- 簡略概要：n! 去掉所有 p 因子後模 p^k 的值，以及 p 的次數
+- 簡略概要：$n!$ 去掉所有 $p$ 因子後模 $p^k$ 的值，以及 $p$ 的次數
 - 測試狀態：本地對拍
-- 備註：抄自 8BQube
 
 ### 6-13. Berlekamp Massey
 
@@ -391,7 +391,8 @@
 ### 7-9. Fast Walsh Transform
 
 - 簡略概要：and / or / xor 卷積
-- 測試狀態：只有骨架，沒辦法測
+- 測試狀態：本地對拍（`stress/gen.sh` 把 `// do something` 換成 `FWT_OP`，照註解補 and / or / xor，用模版的 x, y 寫回；subs_conv 照註解用 or 版 + popcount 分層寫）；Library Checker `bitwise_and_convolution`、`bitwise_xor_convolution`、`subset_convolution`（1.93s / 10s）
+- 備註：測試用的補法在 `stress/Polynomial/fwt_op.h`
 
 ## 8. Geometry
 
@@ -408,7 +409,7 @@
 ### 8-3. Sort
 
 - 簡略概要：極角排序、共線點排序、圓弧排序
-- 測試狀態：本地對拍
+- 測試狀態：本地對拍（五個部分都有）；Library Checker 只有 `sort_points_by_argument`，測的是 8-1 的 `cmp`，Sort.cpp 裡的東西沒有對應題
 
 ### 8-4. Intersections
 
@@ -441,7 +442,7 @@
 ### 8-9. Minkowski Sum
 
 - 簡略概要：凸多邊形 Minkowski 和，線性時間
-- 測試狀態：本地對拍
+- 測試狀態：本地對拍；Library Checker `min_plus_convolution_convex_convex`（凸序列 a 當成 (i, a_i) 加上方兩點 (n-1, H), (0, H) 的凸多邊形，和的下鏈就是 c；n = m = 1 時和是垂直線段，要另外取頂點）
 - 備註：輸入不能是單點
 
 ### 8-10. Rotating SweepLine
@@ -524,7 +525,6 @@
 
 - 簡略概要：三維凸包
 - 測試狀態：本地對拍
-- 備註：抄自 ckiseki
 
 ## 9. Else
 
@@ -612,3 +612,9 @@
 
 - 簡略概要：Python 的 Decimal、Fraction、set / dict、random 等常用語法
 - 測試狀態：沒什麼好測的
+
+### 9-18. Heap Meld
+
+- 簡略概要：合併兩個 binary heap（`vector` + `push_heap` / `pop_heap`），大小 $A \le B$ 時 $O(A(\log B - \log A + 1))$，所以任意合併順序總共 $O(n \log n)$（啟發式合併 push 是 $O(n \log^2 n)$）；出處 https://yosupo.hatenablog.com/entry/2023/11/30/013808
+- 測試狀態：本地對拍（隨機合併森林對 multiset、和 std heap 函式混用；計比較次數：平衡合併 27n、單點併入大 heap 30n，$n = 2^{18}$ / $2^{16}$）
+- 備註：小 heap 接在大 heap 尾端（一定都是葉子），再由下往上一層一層對祖先區間做 down_heap
