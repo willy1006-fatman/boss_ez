@@ -12,7 +12,9 @@ awk '/Polynomial subsection members go here/ {
 awk '/^a \/ b/ { exit } 1' $C/Basic/Div.cpp > build/Div_code.cpp
 # All_LCS only documents how to read h; expose h after each row via a hook
 sed 's|// LCS(s\[0, a\], t\[b, c\]) =.*|ALL_LCS_HOOK(a, h);|' $C/Else/All_LCS.cpp > build/All_LCS_hook.cpp
-# RotatingSweepLine: hook at "update value here"
-sed 's|// update value here|ROT_HOOK(e[i].d, l, r, ord, pos);|' $C/Geometry/RotatingSweepLine.cpp > build/RotatingSweepLine_hook.cpp
 # PointInTriangle: user-filled stubs "{  }" become declarations
 sed 's|) {  }$|);|' $C/Geometry/PointInTriangle.cpp > build/PointInTriangle_decl.cpp
+# Treap: hooks at the lazy-tag placeholder, up() and "// operate"
+sed -e 's|void down() {} // lazy tag placeholder|TREAP_NODE|' \
+    -e 's|size = 1 + sz(l) + sz(r); return this; }|size = 1 + sz(l) + sz(r); TREAP_UP; return this; }|' \
+    -e 's|// operate|TREAP_OP;|' $C/DataStructure/Treap.cpp > build/Treap_hook.cpp

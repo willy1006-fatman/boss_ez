@@ -1,35 +1,29 @@
 #include "geo.h"
 #include "gh.h"
-// after the events of direction d, ord is sorted by (d ^ p) asc, then (d * p) desc
-void rot_hook(Pt d, int l, int r, const vec<int>& ord, const vec<int>& pos);
-#define ROT_HOOK(d, l, r, ord, pos) rot_hook(d, l, r, ord, pos)
-#include "../build/RotatingSweepLine_hook.cpp"
-vec<Pt> PS; Pt lastd; bool have; vec<int> lastord; int t, hooks;
-bool sorted_for(Pt d, const vec<int>& o) {
-  for (int i = 0; i + 1 < ssize(o); i++) {
-    Pt a = PS[o[i]], b = PS[o[i + 1]]; i64 ka = cr(d, a), kb = cr(d, b);
-    if (ka > kb || (ka == kb && d * a < d * b)) return false;
-  }
-  return true;
-}
-void rot_hook(Pt d, int l, int r, const vec<int>& ord, const vec<int>& pos) {
-  hooks++;
-  for (int i = 0; i < ssize(ord); i++) CHECK(pos[ord[i]] == i);
-  CHECK(0 <= l && l + 2 <= r && r <= ssize(ord));
-  for (int i = l; i + 1 < r; i++) CHECK(cr(d, PS[ord[i + 1]] - PS[ord[i]]) == 0, << "t=" << t); // collinear along d
-  if (have && cr(lastd, d) != 0) { // first segment of a new direction: undo it, check the last one
-    CHECK(cr(lastd, d) > 0, << "t=" << t); // directions increase
-    auto o = ord; reverse(begin(o) + l, begin(o) + r);
-    CHECK(sorted_for(lastd, o), << "t=" << t);
-  }
-  have = true, lastd = d, lastord = ord;
-}
+#include "../../codebook/Geometry/RotatingSweepLine.cpp"
+// every call: u, v adjacent and just swapped (v now first), at is the inverse of ord, ord non-decreasing in
+// (p[v] - p[u]) ^ p, directions non-decreasing in angle within [0, pi); n(n - 1) / 2 calls; at the end ord is
+// the initial order reversed (half turn). Many collinear points (C = 2, 3) exercise the bubble-order tie-break
+int t;
 int main() {
   for (t = 0; t < 20000; t++) {
-    i64 C = t % 2 ? 3 : 1e6; int n = rnd(2, t % 2 ? 12 : 30); PS.clear();
-    while (ssize(PS) < n) { Pt p = rp(C); if (ranges::none_of(PS, [&](Pt q) { return same(p, q); })) PS.push_back(p); }
-    have = false, hooks = 0; rotating_sweepline(PS);
-    CHECK(hooks > 0 && sorted_for(lastd, lastord), << "t=" << t);
+    i64 C = t % 3 == 0 ? 2 : t % 3 == 1 ? 3 : 1e6; int n = rnd(1, t % 3 == 2 ? 30 : 20); vec<Pt> p;
+    for (int tries = 0; ssize(p) < n && tries < 1000; tries++) { Pt q = rp(C); if (ranges::none_of(p, [&](Pt r) { return same(q, r); })) p.push_back(q); }
+    n = size(p); auto e = rotating_events(p);
+    CHECK(ssize(e) == n * (n - 1) / 2, << "t=" << t);
+    vec<int> init(n); iota(ALL(init), 0); ranges::sort(init, [&](int i, int j) { return pair(p[i].y, p[i].x) < pair(p[j].y, p[j].x); });
+    int calls = 0; Pt last; vec<int> fin;
+    rotating_sweepline(p, e, [&](int u, int v, auto &ord, auto &at) {
+      Pt d = p[v] - p[u]; calls++;
+      CHECK(at[v] + 1 == at[u], << "t=" << t);
+      CHECK(d.y > 0 || (d.y == 0 && d.x > 0), << "t=" << t); // angle in [0, pi)
+      if (calls > 1) CHECK(cr(last, d) >= 0, << "t=" << t);
+      last = d;
+      for (int i = 0; i < n; i++) CHECK(at[ord[i]] == i);
+      for (int i = 0; i + 1 < n; i++) CHECK(cr(d, p[ord[i]]) <= cr(d, p[ord[i + 1]]), << "t=" << t);
+      fin = ord; });
+    CHECK(calls == n * (n - 1) / 2);
+    if (n > 1) { ranges::reverse(init); CHECK(fin == init, << "t=" << t); }
   }
   return report();
 }

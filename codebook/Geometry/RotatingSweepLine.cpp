@@ -1,38 +1,37 @@
-struct Event {
-  Pt d; int u, v;
-  bool operator < (const Event &o) {
-    return sign(d ^ o.d) > 0; }
-};
-void rotating_sweepline(vec<Pt> pts) {
-  int n = size(pts);
-  vec<int> ord(n), pos(n);
-  vec<Event> e;
-  for (int i = 0; i < n; i++) 
-    for (int j = i + 1; j < n; j++)
-      e.push_back({ref(pts[i] - pts[j]), i, j});
-  sort(ALL(e));
-  iota(ALL(ord), 0);
-  sort(ALL(ord), [&](int i, int j) {
-    return (sign(pts[i].y - pts[j].y) == 0 ?
-        pts[i].x < pts[j].x : pts[i].y < pts[j].y); });
-  for (int i = 0; i < n; i++) pos[ord[i]] = i;
-  auto makeReverse = [](auto v) {
-    sort(ALL(v)), v.resize(unique(ALL(v)) - v.begin());
-    vec<pii> segs;
-    for (int i = 0, j = 0; i < ssize(v); i = j) {
-      for (;j < ssize(v) && v[j] - v[i] <= j - i; j++);
-      segs.emplace_back(v[i], v[j - 1] + 1 + 1);
-    }
-    return segs;
-  };
-  for (int i = 0, j = 0; i < ssize(e); i = j) {
-    vec<int> tmp;
-    for (; j < ssize(e) && !(e[i] < e[j]); j++)
-      tmp.push_back(min(pos[e[j].u], pos[e[j].v]));
-    for (auto [l, r] : makeReverse(tmp)) {
-      reverse(ord.begin() + l, ord.begin() + r);
-      for (int t = l; t < r; t++) pos[ord[t]] = t;
-      // update value here
-    }
-  }
+// p distinct; events u -> v with d = p[v] - p[u] in
+// [0, pi); parallel ones by projection on d, so a
+// collinear block reverses by adjacent swaps
+auto rotating_events(const vec<Pt> &p) {
+  int n = size(p); vec<tuple<Pt, int, int>> e;
+  for (int i = 0; i < n; i++)
+    for (int j = 0; j < n; j++)
+      if (Pt d = p[j] - p[i]; i != j && !pos(d))
+        e.emplace_back(d, i, j);
+  sort(ALL(e), [&](auto &a, auto &b) {
+    auto &[d, u, v] = a; auto &[o, x, y] = b;
+    if (int s = sign(d ^ o)) return s > 0;
+    return pair(d * p[u], d * p[v]) <
+        pair(d * p[x], d * p[y]); });
+  return e;
 }
+// f(u, v, ord, at): u, v adjacent and just swapped;
+// ord is non-decreasing in d ^ p, d = p[v] - p[u]
+void rotating_sweepline(const vec<Pt> &p,
+    const auto &e, auto f) {
+  int n = size(p); vec<int> ord(n), at(n);
+  iota(ALL(ord), 0), sort(ALL(ord), [&](int i, int j) {
+    return pair(p[i].y, p[i].x) <
+        pair(p[j].y, p[j].x); });
+  for (int i = 0; i < n; i++) at[ord[i]] = i;
+  for (auto &[d, u, v] : e)
+    swap(ord[at[u]], ord[at[v]]), swap(at[u], at[v]),
+        f(u, v, ord, at);
+}
+// e.g. 3 * #triangles with 2 * area <= X (no 3 coll.)
+// auto e = rotating_events(p); // sort once, reuse e
+// rotating_sweepline(p, e, [&](int u, int v, auto &o,
+//     auto &at) { int l = min(at[u], at[v]);
+//   // |(p[v] - p[u]) ^ (p[o[i]] - p[u])| grows as i
+//   // leaves [l, l + 2): binary search the w with
+//   // <= X in o[0, l) and o[l + 2, n), add counts
+// });
