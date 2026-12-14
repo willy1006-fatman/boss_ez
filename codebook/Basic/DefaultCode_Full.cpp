@@ -14,16 +14,9 @@ using namespace std;
 typedef pair<int,int> pii;
 typedef pair<ll,ll> pll;
 
-template <class T> using vec = vector<T>;
-template <class T> istream& operator>>(istream&, vec<T>&);
-template <class T, size_t N> istream& operator>>(istream&, array<T, N>&);
-
-template <class T> istream& operator>>(istream& is, vec<T>& X) {
-  for (auto& x : X) is >> x;
-  return is;
-}
-template <class T, size_t N> istream& operator>>(istream& is, array<T, N>& X) {
-  for (auto& x : X) is >> x;
+template <ranges::range R> requires (!is_convertible_v<R, string_view>)
+istream& operator>>(istream& is, R& v) {
+  for (auto& x : v) is >> x;
   return is;
 }
 
