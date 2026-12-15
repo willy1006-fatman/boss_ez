@@ -2,6 +2,27 @@
 #include "rs.h"
 #include "../../codebook/String/SAM.cpp"
 int main() {
+  for (int t = 0; t < 3000; t++) {
+    SAM<> sam;
+    map<string, int> occ;
+    for (int j = rnd(1, 6); j; j--) {
+      string s = rstr(rnd(0, 12), 3);
+      sam.build(s);
+      for (int i = 0; i < ssize(s); i++)
+        for (int k = 1; k <= i + 1; k++)
+          occ[s.substr(i + 1 - k, k)]++;
+    }
+    sam.build_count();
+    int count = 0;
+    for (int i = 1; i < ssize(sam.len); i++)
+      count += sam.len[i] - sam.len[sam.link[i]];
+    CHECK(count == ssize(occ));
+    for (auto &[s, c] : occ) {
+      int v = 0;
+      for (char x : s) v = sam.ch[v][x - 'a'];
+      CHECK(v && sam.cnt[v] == c, << s);
+    }
+  }
   for (int t = 0; t < 5000; t++) {
     int k = rnd(1, 3); string s = rstr(rnd(1, 25), k), n = "";
     SAM<> sam; sam.build(s);

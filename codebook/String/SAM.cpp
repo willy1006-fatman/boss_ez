@@ -1,51 +1,29 @@
 template <class Ch = array<int, 26>> struct SAM {
-  vec<Ch> ch; // or map<int, int> for big alphabets
-  vec<int> len, link, pos, cnt;
-  // node -> strings with the same endpos set
-  // length in range [len(link) + 1, len]
-  // node's endpos set -> pos in the subtree of node
-  // link -> longest suffix with different endpos set
-  // len  -> longest suffix
-  // pos  -> end position
-  // cnt  -> size of endpos set
-  SAM() { newnode(), link[0] = -1; }
-  int newnode() {
-    ch.push_back(Ch{}), len.push_back(0);
-    link.push_back(0), pos.push_back(0);
-    cnt.push_back(0); return ssize(len) - 1;
+  vec<Ch> ch = vec<Ch>(1); // or map<int, int>
+  vec<int> len{0}, link{-1}, pos{0}, cnt{0};
+  // State v covers lengths (len[link[v]], len[v]].
+  int add(int p, int c) {
+    int q = ch[p][c], new_len = len[p] + 1;
+    if (len[q] == new_len) return q;
+    int cur = size(len);
+    if (q) ch.push_back(ch[q]); // clone q
+    else ch.emplace_back();
+    len.push_back(new_len), link.push_back(link[q]);
+    pos.push_back(0), cnt.push_back(0);
+    for (; p >= 0 && ch[p][c] == q; p = link[p])
+      ch[p][c] = cur;
+    if (q) link[q] = cur;
+    else link[cur] = p < 0 ? 0 : add(p, c);
+    return cur;
   }
-  void build(const auto& s) {
-    int lst = 0;
-    for (int i = 0; i < ssize(s); i++) {
-      auto c = s[i];
-      int cur = newnode();
-      len[cur] = len[lst] + 1, pos[cur] = i + 1;
-      int p = lst;
-      while (~p && !ch[p][c - 'a'])
-        ch[p][c - 'a'] = cur, p = link[p];
-      if (p == -1) link[cur] = 0;
-      else {
-        int q = ch[p][c - 'a'];
-        if (len[p] + 1 == len[q]) {
-          link[cur] = q;
-        } else {
-          int nxt = newnode();
-          len[nxt] = len[p] + 1, link[nxt] = link[q];
-          pos[nxt] = 0; ch[nxt] = ch[q];
-          while (~p && ch[p][c - 'a'] == q)
-            ch[p][c - 'a'] = nxt, p = link[p];
-          link[q] = link[cur] = nxt;
-        }
-      }
-      cnt[cur]++, lst = cur;
-    }
+  void build(const auto &s) { // once per string
+    for (int p = 0, i = 0; i < ssize(s); i++)
+      p = add(p, s[i] - 'a'), pos[p] = i + 1, cnt[p]++;
   }
-  // void build_count() {
-  //   vec<int> p(ssize(len));
-  //   iota(ALL(p), 0);
-  //   sort(ALL(p),
-  //     [&](int i, int j) {return len[i] > len[j];});
-  //   for (int i = 0; i < ssize(p); i++)
-  //     if (~link[p[i]]) cnt[link[p[i]]] += cnt[p[i]];
-  // }
+  void build_count() { // once after all builds
+    vec<int> ord(size(len)); iota(ALL(ord), 0);
+    ranges::sort(ord, greater{}, [&](int x) {
+      return len[x]; });
+    for (int x : ord) if (x) cnt[link[x]] += cnt[x];
+  }
 };
