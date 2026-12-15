@@ -14,6 +14,7 @@ using namespace std;
 typedef pair<int,int> pii;
 typedef pair<ll,ll> pll;
 
+template <class T> using vec = vector<T>;
 template <ranges::range R> requires (!is_convertible_v<R, string_view>)
 istream& operator>>(istream& is, R& v) {
   for (auto& x : v) is >> x;
