@@ -1,35 +1,28 @@
 struct CD { // 0-based, remember to build
-  int n, lg; // pa, dep are centroid tree attributes
+  int n, lg; // p: DFS parent, par: centroid parent
   vec<vec<int>> g, dis;
-  vec<int> pa, tsz, dep, vis;
-  void dfs1(int v, int p) {
-    tsz[v] = 1;
-    for (int u : g[v]) if (u != p && !vis[u])
-      dfs1(u, v), tsz[v] += tsz[u];
+  vec<int> pa, tsz, dep; // pa = -2: live
+  void fill_dist(int v, int p, int d) {
+    dis[v][d] = p < 0 ? 0 : dis[p][d] + 1;
+    for (int u : g[v]) if (u != p && pa[u] == -2)
+      fill_dist(u, v, d);
   }
-  int dfs2(int v, int p, int tot) {
-    for (int u : g[v])
-      if (u != p && !vis[u] && tsz[u] > tot / 2)
-        return dfs2(u, v, tot);
-    return v;
+  int cd(int v, int m, int par = -1, int p = -1) {
+    int sz = 1;
+    for (int u : g[v]) if (u != p && pa[u] == -2)
+      sz += cd(u, m, par, v);
+    if (sz <= m / 2) return tsz[v] = sz;
+    pa[v] = par, dep[v] = par < 0 ? 0 : dep[par] + 1;
+    fill_dist(v, -1, dep[v]);
+    for (int u : g[v]) if (pa[u] == -2)
+      cd(u, u == p ? m - sz : tsz[u], v);
+    return 0; // component already decomposed
   }
-  void dfs3(int v, int p, int d) {
-    dis[v][d] = ~p ? dis[p][d] + 1 : 0;
-    for (int u : g[v]) if (u != p && !vis[u])
-      dfs3(u, v, d);
-  }
-  void cd(int v, int p, int d) {
-    dfs1(v, -1), v = dfs2(v, -1, tsz[v]);
-    vis[v] = true, pa[v] = p, dep[v] = d;
-    dfs3(v, -1, d);
-    for (int u : g[v]) if (!vis[u])
-      cd(u, v, d + 1);
-  }
-  void build() { cd(0, -1, 0); }
+  void build() { if (n) cd(0, n); }
   void add_edge(int u, int v) {
     g[u].push_back(v), g[v].push_back(u); }
   void init(int n_) {
-    n = n_, lg = __lg(n) + 1, g.assign(n, {});
+    n = n_, lg = bit_width(0u + n), g.assign(n, {});
     dis.assign(n, vec<int>(lg));
-    pa = tsz = dep = vis = vec<int>(n); }
+    pa = tsz = dep = vec<int>(n, -2); }
 };

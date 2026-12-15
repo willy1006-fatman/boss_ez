@@ -1,44 +1,34 @@
 struct BCC { // 0-based, remember to build
-  int n, nbcc; // note for isolated point
+  int n, nbcc; // isolated vertex: no block
   vec<vec<int>> g, tr; // id >= n: bcc
-  vec<int> pa, dep, low, stk, pa2, dep2;
-  void dfs(int v, int p) {
-    dep[v] = low[v] = ~p ? dep[p] + 1 : 0;
-    stk.push_back(v), pa[v] = p;
-    for (int u : g[v]) if (u != p) {
-      if (low[u] == -1) {
-        dfs(u, v), low[v] = min(low[v], low[u]);
-        if (low[u] >= dep[v]) {
-          int id = nbcc++, x;
-          do {
-            x = stk.back(), stk.pop_back();
-            tr[id + n].push_back(x),
-                tr[x].push_back(id + n);
-          } while (x != u);
-          tr[id + n].push_back(v),
-              tr[v].push_back(id + n);
-        }
-      } else low[v] = min(low[v], dep[u]);
+  vec<int> pos, stk, pa2; // stack index, not dfn
+  void link(int child, int par) {
+    pa2[child] = par;
+    tr[child].push_back(par), tr[par].push_back(child);
+  }
+  int dfs(int v, int p) {
+    if (pos[v]) return pos[v];
+    stk.push_back(v); int low = pos[v] = size(stk);
+    for (int u : g[v]) low = min(low, dfs(u, v));
+    if (p >= 0 && low == pos[p]) { // counts edge vp
+      int block = n + nbcc++;
+      while (ssize(stk) >= pos[v])
+        link(stk.back(), block), stk.pop_back();
+      link(block, p);
     }
+    return low;
   }
-  bool is_cut(int x) { return size(tr[x]) != 1; }
+  bool is_cut(int x) { return size(tr[x]) > 1; }
   vec<int> bcc(int id) { return tr[id + n]; }
-  int bcc_id(int u, int v) {
-    return pa2[dep2[u] < dep2[v] ? v : u] - n; }
-  void dfs2(int v, int p) {
-    dep2[v] = ~p ? dep2[p] + 1 : 0, pa2[v] = p;
-    for (int u : tr[v]) if (u != p) dfs2(u, v);
-  }
+  int bcc_id(int u, int v) { // non-loop edge only
+    if (pos[u] < pos[v]) swap(u, v);
+    return pa2[u] - n; } // deeper end's parent
   void build() {
-    low.assign(n, -1);
-    for (int i = 0; i < n; i++) if (low[i] == -1)
-      dfs(i, -1), dfs2(i, -1);
-  }
+    for (int i = 0; i < n; i++) dfs(i, -1); }
   void add_edge(int u, int v) {
     g[u].push_back(v), g[v].push_back(u); }
   void init(int n_) {
     n = n_, nbcc = 0, g.assign(n, {}), stk.clear();
-    pa = dep = low = vec<int>(n);
-    pa2 = dep2 = vec<int>(2 * n);
+    pos.assign(n, 0), pa2.assign(2 * n, -1);
     tr.assign(2 * n, {}); }
 };
