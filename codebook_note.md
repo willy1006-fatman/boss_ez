@@ -1,10 +1,11 @@
 # Codebook Note — National Taiwan University boss_ez
 
 - 編號對應 codebook PDF 的章節編號
-- 「本地對拍」指 repo 裡的 `stress/<分類>/<模版>.cpp`：直接 include 目前的模版，和暴力解大量隨機比對；`stress/run.sh` 全部跑一次（預設開 ASan / UBSan，`FAST=1` 關掉）。每個測試都做過 mutation test（故意改壞模版，確認測試會失敗）
-- 「Library Checker」指 `verify/` 用本地架的 Library Checker 測資跑（`verify/run.sh`），共 77 個測試，全部 AC；附連結的是另外在 judge.yosupo.jp 上交過的
+- 「本地對拍」指 repo 裡的 `stress/<分類>/<模版>.cpp`：直接 include 目前的模版，和暴力解或其他實作比對；`stress/run.sh` 全部跑一次（預設開 ASan / UBSan，`FAST=1` 關掉）。原有測試曾做過 mutation test（故意改壞模版，確認測試會失敗）。
+- 「Library Checker」指 `verify/` 用本地架的 Library Checker 測資跑（`verify/run.sh`），共 79 個驗證程式；附連結的是另外在 judge.yosupo.jp 上交過的
 - 其他 OJ 的題目放在 `verify/external/`：`check.py` 和暴力解對拍，`bundle.sh` 把 include 展開成單一檔案方便上傳
-- 測試狀態更新於 2026-12-11
+- 2026-12-11 原有 77 個 Library Checker 驗證程式全部 AC；2026-12-15 重跑本次更新涉及的 11 個（含 2 個新增），278 筆測資全部 AC。
+- 本次模板參考：[Astra 的算法竞赛模板合集](https://qoj.ac/blog/milmon/blog/9836)、[baluteshih 的 Weighted Blossom](https://gist.github.com/baluteshih/f6b16294dd3fa44a2eadbbab505e27cf)。
 
 ## 1. Basic
 
@@ -63,6 +64,16 @@
 - 簡略概要：64 元 bitset 樹，$O(\log_{64} n)$ 的 insert / erase / next / prev
 - 測試狀態：本地對拍；Library Checker `predecessor_problem`；https://judge.yosupo.jp/submission/422278
 
+### 2-7. Static RMQ
+
+- 簡略概要：`RMQ q(a)`，`q.query(l, r)` 回傳非空半開區間 `[l,r)` 的最小值，不是下標。32 位元單調棧搭配每 16 個元素一塊的 sparse table，查詢 $O(1)$。
+- 測試狀態：本地對拍（含 suffix LCP）；Library Checker `staticrmq`
+
+### 2-8. Permutation Tree
+
+- 簡略概要：非空排列 `[0,n)` 的析合樹。`auto [root, t] = permutation_tree(a)`，節點區間 `[l,r)`，`ch` 依位置排序；`d` 為 1 / -1 表示遞增 / 遞減，0 表示 prime 或葉子。根不一定是最後建立的節點。
+- 測試狀態：窮舉 $n \le 8$；Library Checker `common_interval_decomposition_tree`
+
 ## 3. Flow / Matching
 
 ### 3-1. Dinic
@@ -98,7 +109,7 @@
 
 ### 3-7. Blossom
 
-- 簡略概要：一般圖最大匹配
+- 簡略概要：一般圖最大匹配，greedy 預配後用 DSU 縮花。0-based，`solve()` 回傳配對數，`match[u] == -1` 表示未匹配。
 - 測試狀態：本地對拍；Library Checker `general_matching`
 
 ### 3-8. Min Cost Circulation
@@ -108,7 +119,8 @@
 
 ### 3-9. Weighted Blossom
 
-- 簡略概要：一般圖最大權匹配（不需完美匹配）
+- 簡略概要：一般圖最大權匹配（不需完美匹配），正整數邊權，重邊取最大。`solve()` 回傳 `{總權重, 配對數}`。
+- 備註：`WeightGraph<i64>` 的 `add_edge` 和 `match` 已從 1-based 改為 0-based，未匹配從 0 改為 -1。兩份 Blossom 都用 `u < match[u]` 列舉配對。
 - 測試狀態：本地對拍；Library Checker `general_weighted_matching`
 
 ### 3-10. Flow Model
@@ -130,7 +142,7 @@
 
 ### 4-3. Vertex BCC / Round Square Tree
 
-- 簡略概要：點雙連通分量，建圓方樹
+- 簡略概要：一次 DFS 建圓方樹，`pa2` 是圓方樹父親，不再存 `dep2`。`bcc_id(u,v)` 僅用於非自環的原圖邊。孤立點沒有方點，也不是割點。
 - 測試狀態：本地對拍；Library Checker `biconnected_components`
 
 ### 4-4. SCC
@@ -180,6 +192,11 @@
 - 測試狀態：本地對拍；Library Checker `maximum_independent_set`
 
 
+### 4-x. Planarity Test（未收進 PDF，`codebook/Graph/Planar.cpp`）
+
+- 簡略概要：`planar(g)` 判斷無向圖是否可平面嵌入，不還原 embedding。遞迴深度最壞 $O(n)$。
+- 測試狀態：本地與 Boost Graph 的 Boyer–Myrvold 對拍（只有測試需要 Boost）。
+
 ### 4-x. Tree Distance Frequency（未收進 PDF，`codebook/Graph/TreeDistFreq.cpp`）
 
 - 簡略概要：樹上每個距離的點對數，長鏈剖分 + 卷積 + Fenwick 修正項，$O(n \log n)$，75 行；需要自己提供精確的 `conv`（例如 7-2 MulAnyMod）
@@ -210,12 +227,12 @@
 
 ### 5-5. Suffix Array
 
-- 簡略概要：SA-IS，$O(n)$
+- 簡略概要：SA-IS，稠密非負整數字母表，$O(n)$。令 `RMQ q(sf.lcp)`，兩個 suffix 的排名為 `l < r` 時查 `q.query(l+1,r+1)`，排名相同時回傳該 suffix 長度。
 - 測試狀態：本地對拍；Library Checker `suffixarray`、`number_of_substrings`、`longest_common_substring`
 
 ### 5-6. Suffix Automaton
 
-- 簡略概要：後綴自動機
+- 簡略概要：廣義後綴自動機。每個小寫字串各呼叫一次 `build(s)`，全部加入後再呼叫一次 `build_count()` 統計出現次數。
 - 測試狀態：本地對拍；Library Checker `longest_common_substring`
 - 備註：clone 節點的 `pos` 是 0，要位置時先沿 link 樹把 pos 往上推
 
